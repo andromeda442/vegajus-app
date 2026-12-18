@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/grafite</item>
+        <item name="android:statusBarColor">@color/grafite</item>
+        <item name="android:navigationBarColor">@color/grafite</item>
+    </style>
+
+    <!-- O Capacitor aplica este tema ao criar a tela. -->
+    <style name="AppTheme.NoActionBar" parent="AppTheme" />
+
+    <style name="AppTheme.Abertura" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/grafite</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/marca</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

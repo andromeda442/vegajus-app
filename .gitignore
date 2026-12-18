@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.jks
+*.keystore
+keystore.env
+*.apk
+*.aab
+*.idsig
+local.properties

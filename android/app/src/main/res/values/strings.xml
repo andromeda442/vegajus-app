@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VegaJus</string>
+    <string name="sem_conexao_titulo">Sem conexão com o VegaJus</string>
+    <string name="sem_conexao_texto">Confira a internet do celular e tente de novo.</string>
+    <string name="falha_titulo">O VegaJus não respondeu</string>
+    <string name="falha_texto">O serviço pode estar em atualização. Tente de novo em instantes.</string>
+    <string name="tentar_de_novo">Tentar de novo</string>
+    <string name="fechar">Fechar</string>
+    <string name="abrir">Abrir</string>
+    <string name="salvo_em_downloads">%1$s salvo em Downloads</string>
+    <string name="baixando">Baixando %1$s. O aviso aparece quando terminar.</string>
+    <string name="falha_download">Não foi possível salvar o arquivo.</string>
+    <string name="sem_aplicativo">Nenhum aplicativo abre este conteúdo.</string>
+    <string name="escolher_arquivo">Escolher arquivo</string>
+    <string name="impressao_nome">VegaJus</string>
+</resources>
