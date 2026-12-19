@@ -48,7 +48,14 @@ Em `android/app/src/main/`:
 - `AppAddress` e `OutsideLinks`: o que fica no app e o que abre fora.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
+- `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
+
+## Voltar e o site
+
+O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar()` em `assets/vegajus-app.js`): primeiro fecha o teclado, depois a lista, o menu ou a janela aberta e, por fim, a tela. Uma tela que precise tratar o voltar sozinha (a conversa do WhatsApp volta à lista) cancela o evento `vegajus:voltar`; no web client isso é o `use-app-back`.
+
+Capturas da auditoria de layout de 19/12/2026: `evidencias/auditoria-layout/` (antes e depois no mesmo tamanho, nomes reais borrados).
 
 ## Limites
 

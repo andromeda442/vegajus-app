@@ -1,5 +1,5 @@
 // Roda antes do site, só na origem do app. Cobre o que a WebView do Android não faz sozinha:
-// salvar arquivos gerados na página e imprimir.
+// salvar arquivos gerados na página, imprimir e fechar a camada aberta com o botão voltar.
 ;(() => {
   const native = window.VegaJusNative
   if (!native || window.top !== window) return
@@ -126,4 +126,41 @@
       return target && enablePrint(target)
     }
   })
+
+  // Botão voltar. O app chama antes de sair da tela; true quer dizer que a página já resolveu.
+  const LAYERS =
+    '[role=dialog],[role=alertdialog],[role=menu],[role=listbox],dialog[open]'
+  let stubborn = null
+  const isOpen = (layer) => {
+    if (layer.closest('[aria-hidden=true]') || !layer.checkVisibility())
+      return false
+    const { width, height } = layer.getBoundingClientRect()
+    return width > 0 && height > 0
+  }
+  const back = () => {
+    const layer = [...document.querySelectorAll(LAYERS)].filter(isOpen).pop()
+    // Camada que não fechou no toque anterior não prende a pessoa: o segundo toque volta a tela.
+    if (layer && layer !== stubborn) {
+      const focused = document.activeElement
+      const target = layer.contains(focused) ? focused : layer
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          keyCode: 27,
+          bubbles: true,
+          cancelable: true
+        })
+      )
+      // Confere depois da animação de saída.
+      setTimeout(() => (stubborn = isOpen(layer) ? layer : null), 400)
+      return true
+    }
+    stubborn = null
+    // Tela que tem um "voltar" próprio, sem endereço (a conversa aberta no WhatsApp), cancela este evento.
+    return !window.dispatchEvent(
+      new CustomEvent('vegajus:voltar', { cancelable: true })
+    )
+  }
+  Object.defineProperty(window, '__vegajusVoltar', { value: back })
 })()

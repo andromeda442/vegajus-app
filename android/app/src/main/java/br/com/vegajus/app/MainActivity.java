@@ -68,8 +68,16 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void handleOnBackPressed() {
                     if (popups.closeTop()) return;
-                    if (!failure.isShown() && webView.canGoBack()) webView.goBack();
-                    else moveTaskToBack(true);
+                    if (failure.isShown()) {
+                        moveTaskToBack(true);
+                        return;
+                    }
+                    // Modal, menu ou conversa aberta fecha primeiro; só depois a tela volta.
+                    webView.evaluateJavascript("!!(window.__vegajusVoltar && window.__vegajusVoltar())", (handled) -> {
+                        if ("true".equals(handled)) return;
+                        if (webView.canGoBack()) webView.goBack();
+                        else moveTaskToBack(true);
+                    });
                 }
             }
         );
