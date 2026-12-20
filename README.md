@@ -72,7 +72,7 @@ Em `android/app/src/main/`:
 
 ## Marca
 
-Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada no ícone, na abertura e na tela de falha, e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo (`@color/grafite`); se o fundo mudar, mude os dois.
+Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada na abertura e na tela de falha; `marca_icone.xml`, a mesma com traço um pouco mais grosso, usada no ícone; e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo (`@color/grafite`); se o fundo mudar, mude os dois.
 
 ## Google (entrar, Agenda/Meet e Ads)
 

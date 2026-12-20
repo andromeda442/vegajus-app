@@ -1,6 +1,6 @@
 {
   "name": "vegajus-app",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "App do VegaJus com tela própria (Capacitor)",
   "type": "module",
@@ -11,5 +11,5 @@
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"
   },
-  "versionCode": 5
+  "versionCode": 6
 }
