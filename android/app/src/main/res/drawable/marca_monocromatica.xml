@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marca em uma cor só, para os ícones com tema do Android 13. O sistema pinta o desenho, então o recorte em volta do V e da bolinha é transparente: o clip-path é o quadro menos os dois. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.96" android:scaleY="0.96" android:translateX="23.28" android:translateY="23.28">
+        <group>
+            <clip-path android:pathData="M-4,-4L68,-4L68,68L-4,68ZM16.79,15.72L27.79,42.72A4.55,4.55 0 0,0 36.21,42.72L47.21,15.72A4.55,4.55 0 0,0 38.79,12.28L32.00,28.94L25.21,12.28A4.55,4.55 0 0,0 16.79,15.72ZM52.97,13.02a3.7,3.7 0 1,0 7.4,0a3.7,3.7 0 1,0 -7.4,0Z" />
+            <path android:pathData="M2.00,32a30,30 0 1,0 60,0a30,30 0 1,0 -60,0Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:strokeLineCap="butt" />
+            <path android:pathData="M6.5,48A30,30 0 0,0 57.5,48A46,46 0 0,0 6.5,48ZM21.50,48.70L22.17,50.48L24.07,50.57L22.58,51.75L23.09,53.58L21.50,52.53L19.91,53.58L20.42,51.75L18.93,50.57L20.83,50.48ZM32.00,50.70L32.67,52.48L34.57,52.57L33.08,53.75L33.59,55.58L32.00,54.53L30.41,55.58L30.92,53.75L29.43,52.57L31.33,52.48ZM42.50,48.70L43.17,50.48L45.07,50.57L43.58,51.75L44.09,53.58L42.50,52.53L40.91,53.58L41.42,51.75L39.93,50.57L41.83,50.48Z" android:fillColor="#FFFFFF" android:fillType="evenOdd" />
+            <path android:pathData="M56.67,13.02A27,7.5 -24 0,1 7.33,34.98A27,7.5 -24 0,1 56.67,13.02Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="butt" android:strokeAlpha="0.55" />
+            <path android:pathData="M23.67,19.69A27,7.5 -24 0,1 56.67,13.02" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="butt" />
+        </group>
+        <path android:pathData="M21,14L32,41L43,14" android:strokeColor="#FFFFFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M53.67,13.02a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

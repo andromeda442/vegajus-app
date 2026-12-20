@@ -51,6 +51,10 @@ Em `android/app/src/main/`:
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
 
+## Marca
+
+Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada no ícone, na abertura e na tela de falha, e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo (`@color/grafite`); se o fundo mudar, mude os dois.
+
 ## Voltar e o site
 
 O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar()` em `assets/vegajus-app.js`): primeiro fecha o teclado, depois a lista, o menu ou a janela aberta e, por fim, a tela. Uma tela que precise tratar o voltar sozinha (a conversa do WhatsApp volta à lista) cancela o evento `vegajus:voltar`; no web client isso é o `use-app-back`.
