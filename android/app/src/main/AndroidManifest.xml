@@ -47,7 +47,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Links do app (volta do login com Google); depende do assetlinks.json em produção. -->
+            <!-- Volta do Google pelo navegador: vegajus://google/entrar e /integracoes (GoogleReturn confere). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${esquema}" android:host="google" />
+            </intent-filter>
+
+            <!-- Links do app; dependem do assetlinks.json em produção. A volta do Google não depende deles. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

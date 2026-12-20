@@ -9,14 +9,32 @@ App com tela própria: uma WebView (Capacitor 9) que abre `https://app.vegajus.c
 3. Rode `./gerar.sh`. Ele testa, compila e assina. O arquivo sai em `android/app/build/outputs/apk/producao/release/`.
 4. Copie para `../outputs/apk-android/VegaJus-<versão>.apk`.
 
+## Publicar (Release no GitHub)
+
+Sem esteira: o APK é gerado e assinado no Mac, e a chave não sai dele. O arquivo do Release tem sempre o nome `VegaJus-android.apk`, porque o site usa o endereço fixo `https://github.com/andromeda442/vegajus-app/releases/latest/download/VegaJus-android.apk`.
+
+```bash
+cp android/app/build/outputs/apk/producao/release/app-producao-release.apk /tmp/VegaJus-android.apk
+~/.bubblewrap/android_sdk/build-tools/*/apksigner verify --print-certs /tmp/VegaJus-android.apk
+shasum -a 256 /tmp/VegaJus-android.apk
+gh release create v1.2.0-rc.1 /tmp/VegaJus-android.apk --repo andromeda442/vegajus-app --prerelease --title "VegaJus 1.2.0 (teste)" --notes "SHA-256: …"
+```
+
+- Pré-versão (`--prerelease`) não muda o endereço fixo. O Release estável muda, e vale para todo mundo: só com o sim do Elias, depois de ele instalar o APK no celular.
+- Depois do Release estável, suba `ANDROID_APK_VERSION` em `src/lib/app-downloads.ts` do web client. É ela que mostra o aviso de versão nova a quem tem um app antigo; o app não se atualiza sozinho.
+
+### Quando o app for para a Play Store
+
+Inscreva-o na assinatura do Google **com esta mesma chave**. Com outra, quem instalou pelo site não recebe a atualização e precisa desinstalar. Acrescente também a impressão da chave do Play ao `assetlinks.json` do web client.
+
 Precisa do JDK 25 do Homebrew (ou `VEGAJUS_JAVA_HOME`) e do Android SDK em `~/.bubblewrap/android_sdk` (ou `ANDROID_HOME`).
 
 ## Variantes
 
-| Variante | Pacote | Abre | Inspeção |
-| --- | --- | --- | --- |
-| `producao` | `br.com.vegajus.app` | `https://app.vegajus.com.br` | desligada |
-| `local` | `br.com.vegajus.app.local` | `http://localhost:5175` | ligada |
+| Variante | Pacote | Abre | Volta do Google | Inspeção |
+| --- | --- | --- | --- | --- |
+| `producao` | `br.com.vegajus.app` | `https://app.vegajus.com.br` | `vegajus://` | desligada |
+| `local` | `br.com.vegajus.app.local` | `http://localhost:5175` | `vegajus-dev://` | ligada |
 
 As duas convivem no mesmo aparelho.
 
@@ -46,6 +64,7 @@ Em `android/app/src/main/`:
 
 - `MainActivity`: configuração, barras do sistema, voltar, sessão e falha de carregamento.
 - `AppAddress` e `OutsideLinks`: o que fica no app e o que abre fora.
+- `GoogleReturn`: confere o endereço `vegajus://google/…` que volta do navegador.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
@@ -55,15 +74,19 @@ Em `android/app/src/main/`:
 
 Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada no ícone, na abertura e na tela de falha, e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo (`@color/grafite`); se o fundo mudar, mude os dois.
 
+## Google (entrar, Agenda/Meet e Ads)
+
+O Google recusa login em janela embutida. O site manda o endereço do Google, a casca abre uma aba do navegador, e o navegador devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. `GoogleReturn` só aceita o formato exato e abre no app a página de retorno do site, que confere o `state` guardado e conclui. O app não troca código por sessão. Qualquer endereço fora do formato só traz o app para a frente.
+
+As regras do lado do site estão em `docs/autenticacao.md` do web client e exigem o app 1.2.0 ou mais novo. Desde a versão 11 do Android a aba fecha sozinha na volta; nas anteriores o navegador abre separado e a aba fica.
+
 ## Voltar e o site
 
 O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar()` em `assets/vegajus-app.js`): primeiro fecha o teclado, depois a lista, o menu ou a janela aberta e, por fim, a tela. Uma tela que precise tratar o voltar sozinha (a conversa do WhatsApp volta à lista) cancela o evento `vegajus:voltar`; no web client isso é o `use-app-back`.
 
-Capturas da auditoria de layout de 19/12/2026: `evidencias/auditoria-layout/` (antes e depois no mesmo tamanho, nomes reais borrados).
-
 ## Limites
 
-- **Entrar com Google** abre no navegador e não volta logado para o app. Use e-mail e senha ou código por e-mail.
-- **Conectar WhatsApp (Meta), Google Ads e Agenda** depende da mesma volta: faça pelo computador.
+- **Conectar WhatsApp e Meta Ads** abre o login da Meta no navegador, que não devolve o resultado ao app: faça pelo computador.
+- Encerrar o app à força no mesmo segundo em que a tela do Google abre perde o pedido, e a volta é recusada. É só começar de novo.
 - A sessão dura o prazo do cookie do backend.
 - A prévia de PDF do site exige o "Android System WebView" atualizado na Play Store. Baixar o PDF funciona em qualquer versão.

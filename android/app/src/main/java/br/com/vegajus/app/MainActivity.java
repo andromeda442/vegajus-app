@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
     private static final long SPLASH_LIMIT_MS = 8_000;
 
     private final AppAddress address = new AppAddress(BuildConfig.APP_URL, BuildConfig.API_HOST);
+    private final GoogleReturn googleReturn = new GoogleReturn(BuildConfig.ESQUEMA, BuildConfig.APP_URL);
     private OutsideLinks outside;
     private Popups popups;
     private FailureScreen failure;
@@ -81,13 +82,24 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         );
+
+        // Recriada pelo Android ou reaberta pelos recentes, a tela recebe de novo o mesmo link, que já foi usado.
+        boolean reopened = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (!reopened) openLink(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // O Capacitor também passa por aqui no meio do onCreate, antes de a tela estar pronta.
+        if (failure != null) openLink(intent);
+    }
+
+    /** Link que chegou de fora: a volta do Google ou uma página do app. O que não confere só traz a tela. */
+    private void openLink(Intent intent) {
         String link = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getDataString() : null;
-        if (bridge != null && address.isApp(link)) bridge.getWebView().loadUrl(link);
+        String page = address.isApp(link) ? link : googleReturn.pageFor(link);
+        if (page != null) failure.leaveTo(page);
     }
 
     @Override

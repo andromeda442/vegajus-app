@@ -39,11 +39,15 @@ final class FailureScreen {
         if (failedUrl == null) screen.setVisibility(View.GONE);
     }
 
-    private void retry() {
-        String url = failedUrl;
+    /** Abre outro endereço; se o aviso estiver na tela, ele sai quando a página aparecer. */
+    void leaveTo(String url) {
         failedUrl = null;
-        screen.findViewById(R.id.falha_tentar).setEnabled(false);
         webView.loadUrl(url);
+    }
+
+    private void retry() {
+        screen.findViewById(R.id.falha_tentar).setEnabled(false);
+        leaveTo(failedUrl);
     }
 
     private void text(int view, int value) {

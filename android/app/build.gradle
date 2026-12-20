@@ -9,6 +9,12 @@ def keystoreFile = new File(signingHome, 'vegajus-android.jks')
 def keystorePassword = System.getenv('BUBBLEWRAP_KEYSTORE_PASSWORD')
 def keyPasswordEnv = System.getenv('BUBBLEWRAP_KEY_PASSWORD')
 
+// Um valor só para o filtro do manifesto e para o código que confere o endereço.
+def esquemaDeVolta = { flavor, esquema ->
+    flavor.manifestPlaceholders['esquema'] = esquema
+    flavor.buildConfigField 'String', 'ESQUEMA', "\"$esquema\""
+}
+
 android {
     namespace = "br.com.vegajus.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -36,6 +42,7 @@ android {
             dimension 'ambiente'
             buildConfigField 'String', 'APP_URL', '"https://app.vegajus.com.br"'
             buildConfigField 'String', 'API_HOST', '"api.vegajus.com.br"'
+            esquemaDeVolta(it, 'vegajus')
             buildConfigField 'boolean', 'INSPECIONAVEL', 'false'
         }
         // Servidor de teste do Mac, pelo `adb reverse` (localhost é contexto seguro: câmera e microfone funcionam).
@@ -44,6 +51,8 @@ android {
             applicationIdSuffix '.local'
             buildConfigField 'String', 'APP_URL', '"http://localhost:5175"'
             buildConfigField 'String', 'API_HOST', '"localhost"'
+            // Outro esquema, para não disputar a volta do Google com o app instalado.
+            esquemaDeVolta(it, 'vegajus-dev')
             buildConfigField 'boolean', 'INSPECIONAVEL', 'true'
         }
     }

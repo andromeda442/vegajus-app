@@ -7,3 +7,8 @@ keystore.env
 *.aab
 *.idsig
 local.properties
+build/
+.gradle/
+evidencias/
+*.p12
+*.pem
