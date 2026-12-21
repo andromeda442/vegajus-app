@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsClient;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 /** Abre fora do app o que não é do VegaJus: no aplicativo dono do link ou numa aba do navegador do aparelho. */
@@ -48,6 +49,18 @@ final class OutsideLinks {
             .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(color).build())
             .setShowTitle(true)
             .build();
+        // Com o pacote dito, a aba abre no navegador deste usuário do aparelho. Sem ele, o HyperOS (Xiaomi) manda a aba
+        // para o Chrome do espaço dos apps duplos, que devolve a volta do Google a um VegaJus inexistente ali.
+        String browser = CustomTabsClient.getPackageName(activity, null);
+        if (browser != null) tab.intent.setPackage(browser);
+        trail.add("aba no navegador: " + (browser == null ? "padrão do sistema" : browser));
+        try {
+            tab.launchUrl(activity, uri);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            if (browser == null) return false;
+        }
+        tab.intent.setPackage(null);
         try {
             tab.launchUrl(activity, uri);
             return true;

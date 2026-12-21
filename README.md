@@ -84,6 +84,8 @@ O Google recusa login em janela embutida. O site manda o endereço do Google, a 
 
 O Android pode encerrar a página, a tela ou o app inteiro enquanto a pessoa está no navegador, e o link não chega de novo. Por isso `PendingReturn` grava a volta em disco antes de abri-la, por até 10 minutos (a validade do `state` no servidor), e toda tela nova procura o que ficou por mostrar. A volta é apagada quando a página aparece, e só então: ela vale uma vez. O mesmo link entregue de novo à mesma tela (dois toques em "Abrir o VegaJus") só traz o app para a frente.
 
+A aba do Google sai com o pacote do navegador padrão (`CustomTabsClient.getPackageName`). Sem ele, o HyperOS da Xiaomi abre a aba no Chrome do espaço dos "Apps duplos" (usuário 999), que existe quando algum app está duplicado; esse Chrome devolve a volta a um VegaJus que não existe naquele espaço e a pessoa fica presa na escolha de conta (POCO X8 Pro, 21/12/2026).
+
 Enquanto a página carrega, `ReturnCover` cobre a tela de login antiga: um toque em "Entrar com Google" ali cancelava a volta e deixava a pessoa no login sem aviso (reproduzido na 1.3.1). Link do nosso esquema fora do formato mostra um aviso.
 
 `Trail` guarda os últimos 40 acontecimentos (tela criada, link aceito, repetido ou recusado, páginas, saídas). O site lê pelo método `diagnostics` do `PageSupport` e mostra em Configurações › Download. Nunca registre ali endereço inteiro: use `Trail.page` e `Trail.site`.
