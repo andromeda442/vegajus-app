@@ -8,8 +8,8 @@ Saídas:
 - android/app/src/main/res/drawable/marca_icone.xml: frente do ícone adaptativo (versão do favicon:
   traço grosso, estrela maior e só os três raios de baixo).
 - android/app/src/main/res/drawable/marca_monocromatica.xml: ícone com tema do Android 13.
-- android/app/src/painel/res/drawable/marca_icone_painel.xml: frente do ícone do VegaJus Admin (fundo musgo),
-  só se a pasta painel existir.
+- android/app/src/painel/res/drawable/marca_icone_painel.xml e marca_monocromatica_painel.xml: ícone do VegaJus Admin
+  (mesmo fundo grafite, com um escudo prateado), só se a pasta painel existir.
 - icones/*.svg e os PNG (rsvg-convert), em fundo grafite #2A2D33.
 
 Tudo cabe no círculo de 66 dp do quadro de 108 dp (zona segura do ícone adaptativo e da abertura).
@@ -21,13 +21,17 @@ import subprocess
 
 G = "#A4DE02"
 FUNDO_ICONE = "#2A2D33"
-CREME = "#F4F1E8"
 GRAD = [(0, "#F7F8FA"), (0.28, "#AAB2BC"), (0.5, "#EEF0F3"), (0.74, "#8D96A1"), (1, "#DFE3E8")]
 GRAD_DE, GRAD_ATE = (14, 10), (106, 100)
 V = [(30, 30), (60, 60), (98, 22)]
 RAIOS = [(60, 32), (60, 88), (32, 60), (88, 60), (98, 98), (22, 98)]
 RAIOS_ICONE = [RAIOS[4], RAIOS[5], RAIOS[1]]
 RAIO_SEGURO = 32.0  # o círculo seguro tem raio 33; 1 dp de folga
+# Selo do VegaJus Admin: escudo prateado pequeno à direita, entre a ponta do V e o raio de baixo.
+# É a única diferença entre os ícones dos dois apps (o fundo é grafite nos dois, regra do Elias de 21/12/2026).
+ESCUDO = "M94,53L101,50L108,53L108,60C108,65 105,68.5 101,70C97,68.5 94,65 94,60Z"
+ESCUDO_PONTOS = [(94, 53), (101, 50), (108, 53), (108, 60), (101, 70), (94, 60)]
+PRATA = "#E6E9ED"
 
 
 def estrela(x, y, r_ext, r_int):
@@ -40,7 +44,8 @@ def estrela(x, y, r_ext, r_int):
 
 
 class Marca:
-    def __init__(self, raios, traco_raio, alfa_raio, traco_v, estrela_ext, estrela_int):
+    def __init__(self, raios, traco_raio, alfa_raio, traco_v, estrela_ext, estrela_int, selo=False):
+        self.selo = selo
         self.raios = raios
         self.traco_raio = traco_raio
         self.alfa_raio = alfa_raio
@@ -52,6 +57,8 @@ class Marca:
         p = [(x, y, self.traco_v / 2) for x, y in V]
         p += [(x, y, self.traco_raio / 2) for x, y in self.raios]
         p += [(x, y, 0) for x, y in self.estrela]
+        if self.selo:
+            p += [(x, y, 0) for x, y in ESCUDO_PONTOS]
         return p
 
     def encaixe(self, cx=54.0, cy=54.0, raio=RAIO_SEGURO):
@@ -72,7 +79,7 @@ class Marca:
         return escala, cx - ox * escala, cy - oy * escala
 
     # --- VectorDrawable ---
-    def vetor(self, comentario, cor_raio, cor_estrela, v_gradiente=True, cor_v=None):
+    def vetor(self, comentario, cor_raio, cor_estrela, v_gradiente=True, cor_v=None, cor_selo=PRATA):
         escala, tx, ty = self.encaixe()
         linhas = [
             '<?xml version="1.0" encoding="utf-8"?>',
@@ -104,6 +111,8 @@ class Marca:
                 ' android:strokeLineCap="round" android:strokeLineJoin="round" />')
         d_e = "M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in self.estrela) + "Z"
         linhas.append(f'        <path android:pathData="{d_e}" android:fillColor="{cor_estrela}" />')
+        if self.selo:
+            linhas.append(f'        <path android:pathData="{ESCUDO}" android:fillColor="{cor_selo}" />')
         linhas += ["    </group>", "</vector>", ""]
         return "\n".join(l for l in linhas if l is not None)
 
@@ -117,7 +126,10 @@ class Marca:
                  f'<g stroke="{G}" stroke-width="{self.traco_raio}" opacity="{self.alfa_raio}">']
         corpo += [f'<line x1="60" y1="60" x2="{x}" y2="{y}"/>' for x, y in self.raios]
         corpo += ['</g>', f'<path d="M30 30L60 60L98 22" stroke="url(#vjp)" stroke-width="{self.traco_v}" stroke-linejoin="round"/>',
-                  '<polygon points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in self.estrela) + f'" fill="{G}"/>', '</g>']
+                  '<polygon points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in self.estrela) + f'" fill="{G}"/>']
+        if self.selo:
+            corpo.append(f'<path d="{ESCUDO}" fill="{PRATA}"/>')
+        corpo.append('</g>')
         stops = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in GRAD)
         grad = (f'<linearGradient id="vjp" gradientUnits="userSpaceOnUse" x1="{GRAD_DE[0]}" y1="{GRAD_DE[1]}"'
                 f' x2="{GRAD_ATE[0]}" y2="{GRAD_ATE[1]}">{stops}</linearGradient>')
@@ -129,6 +141,7 @@ class Marca:
 COMPLETA = Marca(RAIOS, 1, 0.6, 5.5, 8, 1.9)
 # Ícone: mestre vegajus-mark-estrela-favicon.svg (traço 9, estrela 13/3.2, três raios de 2.6).
 ICONE = Marca(RAIOS_ICONE, 2.6, 0.8, 9, 13, 3.2)
+ICONE_ADMIN = Marca(RAIOS_ICONE, 2.6, 0.8, 9, 13, 3.2, selo=True)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(RAIZ, "android/app/src/main/res/drawable")
@@ -150,9 +163,11 @@ escrever(os.path.join(RES, "marca_monocromatica.xml"), ICONE.vetor(
 
 PAINEL = os.path.join(RAIZ, "android/app/src/painel/res/drawable")
 if os.path.isdir(PAINEL):
-    # Fundo musgo #627D01: o verde-limão some sobre ele, então estrela e raios vão em creme; o V continua prata.
-    escrever(os.path.join(PAINEL, "marca_icone_painel.xml"), ICONE.vetor(
-        "Frente do ícone do VegaJus Admin, sobre @color/musgo: V em prata, estrela e raios em creme.", CREME, CREME))
+    escrever(os.path.join(PAINEL, "marca_icone_painel.xml"), ICONE_ADMIN.vetor(
+        "Frente do ícone do VegaJus Admin, sobre @color/fundo_icone: a do app com um escudo prateado à direita.", G, G))
+    escrever(os.path.join(PAINEL, "marca_monocromatica_painel.xml"), ICONE_ADMIN.vetor(
+        "Ícone com tema do VegaJus Admin: a monocromática do app com o escudo.", "#FFFFFF", "#FFFFFF",
+        v_gradiente=False, cor_v="#FFFFFF", cor_selo="#FFFFFF"))
 
 ICONES = os.path.join(RAIZ, "icones")
 escrever(os.path.join(ICONES, "icon.svg"), ICONE.svg(120, FUNDO_ICONE, 26, 40))
