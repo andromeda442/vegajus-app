@@ -149,7 +149,7 @@ public class MainActivity extends BridgeActivity {
         return new CapConfig.Builder(this)
             .setServerUrl(BuildConfig.APP_URL)
             .setAppendedUserAgentString(BuildConfig.NAVEGADOR + "/" + BuildConfig.VERSION_NAME)
-            .setBackgroundColor("#0A0B0D")
+            .setBackgroundColor("#2A2D33")
             .setWebContentsDebuggingEnabled(BuildConfig.INSPECIONAVEL)
             .setLoggingEnabled(BuildConfig.INSPECIONAVEL)
             .setPluginsConfiguration(plugins)
