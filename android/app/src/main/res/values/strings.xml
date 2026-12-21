@@ -12,6 +12,8 @@
     <string name="baixando">Baixando %1$s. O aviso aparece quando terminar.</string>
     <string name="falha_download">Não foi possível salvar o arquivo.</string>
     <string name="sem_aplicativo">Nenhum aplicativo abre este conteúdo.</string>
+    <string name="volta_abrindo">Concluindo com o Google…</string>
+    <string name="volta_recusada">Não foi possível ler a resposta do Google. Comece de novo pelo aplicativo.</string>
     <string name="escolher_arquivo">Escolher arquivo</string>
     <string name="impressao_nome">VegaJus</string>
 </resources>

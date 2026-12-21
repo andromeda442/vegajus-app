@@ -66,6 +66,8 @@ Em `android/app/src/main/`:
 - `AppAddress` e `OutsideLinks`: o que fica no app e o que abre fora.
 - `GoogleReturn`: confere o endereço `vegajus://google/…` que volta do navegador.
 - `PendingReturn`: guarda essa volta até a página aparecer.
+- `ReturnCover`: cobre a tela enquanto a página da volta carrega.
+- `Trail`: rastro de diagnóstico da volta, sem `code` nem `state`.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
 - `Passkeys`: liga a passkey na WebView.
@@ -78,9 +80,13 @@ Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawa
 
 ## Google (entrar, Agenda/Meet e Ads)
 
-O Google recusa login em janela embutida. O site manda o endereço do Google, a casca abre uma aba do navegador, e o navegador devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. `GoogleReturn` só aceita o formato exato e abre no app a página de retorno do site, que confere o `state` guardado e conclui. O app não troca código por sessão. Qualquer endereço fora do formato só traz o app para a frente.
+O Google recusa login em janela embutida. O site manda o endereço do Google, a casca abre uma aba do navegador, e o navegador devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. `GoogleReturn` só aceita o formato exato e abre no app a página de retorno do site, que confere o `state` guardado e conclui. O app não troca código por sessão. Endereço fora do formato só traz o app para a frente, com um aviso.
 
-O Android pode encerrar a página, a tela ou o app inteiro enquanto a pessoa está no navegador, e o link não chega de novo. Por isso `PendingReturn` grava a volta em disco antes de abri-la, por até 10 minutos (a validade do `state` no servidor), e toda tela nova procura o que ficou por mostrar. A volta é apagada quando a página aparece, e só então: ela vale uma vez.
+O Android pode encerrar a página, a tela ou o app inteiro enquanto a pessoa está no navegador, e o link não chega de novo. Por isso `PendingReturn` grava a volta em disco antes de abri-la, por até 10 minutos (a validade do `state` no servidor), e toda tela nova procura o que ficou por mostrar. A volta é apagada quando a página aparece, e só então: ela vale uma vez. O mesmo link entregue de novo à mesma tela (dois toques em "Abrir o VegaJus") só traz o app para a frente.
+
+Enquanto a página carrega, `ReturnCover` cobre a tela de login antiga: um toque em "Entrar com Google" ali cancelava a volta e deixava a pessoa no login sem aviso (reproduzido na 1.3.1). Link do nosso esquema fora do formato mostra um aviso.
+
+`Trail` guarda os últimos 40 acontecimentos (tela criada, link aceito, repetido ou recusado, páginas, saídas). O site lê pelo método `diagnostics` do `PageSupport` e mostra em Configurações › Download. Nunca registre ali endereço inteiro: use `Trail.page` e `Trail.site`.
 
 As regras do lado do site estão em `docs/autenticacao.md` do web client e exigem o app 1.2.0 ou mais novo. Desde a versão 11 do Android a aba fecha sozinha na volta; nas anteriores o navegador abre separado e a aba fica.
 

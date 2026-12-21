@@ -1,7 +1,9 @@
 package br.com.vegajus.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -95,5 +97,16 @@ public class GoogleReturnTest {
         assertNull(google.pageFor("vegajus://google/entrar?code=a b&state=desktop.s"));
         assertNull(google.pageFor(""));
         assertNull(google.pageFor(null));
+    }
+
+    @Test
+    public void explicaARecusaEReconheceOEsquema() {
+        assertNull(google.refusal("vegajus://google/entrar?code=c&state=desktop.s"));
+        assertEquals("sem state", google.refusal("vegajus://google/entrar?code=c"));
+        assertEquals("página desconhecida", google.refusal("vegajus://google/x?code=c&state=desktop.s"));
+        assertEquals("outro endereço", google.refusal("https://exemplo.com/"));
+        assertTrue(google.isOurs("vegajus://google/qualquer"));
+        assertFalse(google.isOurs("vegajus-dev://google/entrar"));
+        assertFalse(google.isOurs(null));
     }
 }

@@ -33,9 +33,13 @@ public class MainActivity extends BridgeActivity {
     private OutsideLinks outside;
     private Popups popups;
     private FailureScreen failure;
+    private ReturnCover cover;
     private PendingReturn pendingReturn;
+    private GoogleReturn googleReturn;
+    private Trail trail;
     private boolean firstPageShown;
     private boolean pageGone;
+    private String lastAddress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,12 +60,16 @@ public class MainActivity extends BridgeActivity {
         keepInsideSystemBars(root);
 
         WebView webView = bridge.getWebView();
-        outside = new OutsideLinks(this, address);
+        trail = Trail.of(this);
+        outside = new OutsideLinks(this, address, trail);
         failure = new FailureScreen(root, webView);
+        cover = new ReturnCover(root, trail);
+        googleReturn = new GoogleReturn(BuildConfig.ESQUEMA, BuildConfig.APP_URL);
         pendingReturn = new PendingReturn(
             getSharedPreferences("volta-do-google", MODE_PRIVATE),
-            new GoogleReturn(BuildConfig.ESQUEMA, BuildConfig.APP_URL),
-            System::currentTimeMillis
+            googleReturn,
+            System::currentTimeMillis,
+            trail
         );
         popups = new Popups(this, root, address, outside);
         webView.getSettings().setSupportMultipleWindows(true);
@@ -76,7 +84,7 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void handleOnBackPressed() {
                     if (popups.closeTop()) return;
-                    if (failure.isShown()) {
+                    if (failure.isShown() || cover.isShown()) {
                         moveTaskToBack(true);
                         return;
                     }
@@ -91,11 +99,13 @@ public class MainActivity extends BridgeActivity {
         );
 
         // Recriada pelo Android ou reaberta pelos recentes, a tela recebe de novo o mesmo link, que já foi usado.
-        boolean reopened = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        boolean reopened = savedInstanceState != null || fromHistory;
+        trail.add("tela criada " + BuildConfig.VERSION_NAME + (savedInstanceState != null ? ", refeita" : "") + (fromHistory ? ", pelos recentes" : ""));
         String page = reopened ? null : pageOf(getIntent());
         // A volta do Google que a tela anterior recebeu e não chegou a mostrar.
         if (page == null) page = pendingReturn.page();
-        if (page != null) failure.leaveTo(page);
+        if (page != null) open(page);
     }
 
     @Override
@@ -105,13 +115,24 @@ public class MainActivity extends BridgeActivity {
         if (failure == null) return;
         String page = pageOf(intent);
         // Com a página encerrada, quem abre a volta do Google é a tela nova.
-        if (page != null && !pageGone) failure.leaveTo(page);
+        if (page != null && !pageGone) open(page);
+    }
+
+    private void open(String page) {
+        trail.add("página pedida: " + Trail.page(page));
+        if (Trail.isReturn(page)) cover.show();
+        failure.leaveTo(page);
     }
 
     /** Página do link que chegou de fora: a volta do Google, que fica guardada até aparecer, ou uma página do app. */
     private String pageOf(Intent intent) {
         String link = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getDataString() : null;
-        return address.isApp(link) ? link : pendingReturn.receive(link);
+        if (link == null) return null;
+        if (address.isApp(link)) return link;
+        String page = pendingReturn.receive(link);
+        // Sem o aviso, a volta recusada terminaria na tela de login como se nada tivesse acontecido.
+        if (googleReturn.isOurs(link) && googleReturn.refusal(link) != null) Notice.show(this, getString(R.string.volta_recusada));
+        return page;
     }
 
     @Override
@@ -178,10 +199,21 @@ public class MainActivity extends BridgeActivity {
         public void onPageCommitVisible(WebView view, String url) {
             super.onPageCommitVisible(view, url);
             firstPageShown = true;
+            trail.add("página mostrada: " + Trail.page(url));
             failure.pageShown();
+            if (Trail.isReturn(url)) cover.hide();
             // Só aqui, e não em onPageFinished, que também avisa quando a página é encerrada no meio da carga.
             // Se a tela de falha continua, o que apareceu foi o erro da WebView, não a página.
             if (!pageGone && !failure.isShown()) pendingReturn.shown(url);
+        }
+
+        @Override
+        public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+            super.doUpdateVisitedHistory(view, url, isReload);
+            // O site troca de tela sem carregar outra página. Só interessa a volta ao login depois do Google.
+            // O mesmo endereço chega repetido.
+            if (Trail.page(url).equals("/login") && !url.equals(lastAddress)) trail.add("tela do site: /login");
+            lastAddress = url;
         }
 
         @Override
@@ -202,12 +234,17 @@ public class MainActivity extends BridgeActivity {
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             // O Android encerrou a página por falta de memória: recomeça em vez de fechar o app.
             pageGone = true;
+            trail.add(detail.didCrash() ? "página encerrada por erro" : "página encerrada pelo Android");
+            pendingReturn.lost();
             recreate();
             return true;
         }
 
         private void fail(WebResourceRequest request, boolean offline) {
             firstPageShown = true;
+            trail.add((offline ? "sem conexão: " : "página recusada pelo servidor: ") + Trail.page(request.getUrl().toString()));
+            pendingReturn.lost();
+            cover.hide();
             failure.show(request.getUrl().toString(), offline);
         }
     }

@@ -41,19 +41,44 @@ final class GoogleReturn {
 
     /** Página do app que conclui o retorno, ou {@code null} quando o endereço não é um retorno válido. */
     String pageFor(String link) {
-        if (link == null || link.length() > LIMIT) return null;
+        return read(link).page;
+    }
+
+    /** Por que o endereço foi recusado, sem nada do conteúdo dele, ou {@code null} quando ele vale. */
+    String refusal(String link) {
+        return read(link).refusal;
+    }
+
+    /** Endereço no esquema do app: uma volta do Google, ainda que fora do formato. */
+    boolean isOurs(String link) {
+        return link != null && link.startsWith(scheme + ":");
+    }
+
+    private record Reading(String page, String refusal) {
+        static Reading refused(String reason) {
+            return new Reading(null, reason);
+        }
+    }
+
+    private Reading read(String link) {
+        if (link == null) return Reading.refused("sem endereço");
+        if (link.length() > LIMIT) return Reading.refused("endereço longo demais");
         URI uri;
         try {
             uri = new URI(link);
         } catch (URISyntaxException e) {
-            return null;
+            return Reading.refused("endereço ilegível");
         }
-        if (!scheme.equals(uri.getScheme()) || !"google".equals(uri.getRawAuthority()) || uri.getRawFragment() != null) return null;
+        if (!scheme.equals(uri.getScheme()) || !"google".equals(uri.getRawAuthority()) || uri.getRawFragment() != null) {
+            return Reading.refused("outro endereço");
+        }
         String page = PAGES.get(uri.getRawPath());
         Map<String, String> values = parameters(uri.getRawQuery());
         // Sempre o state, com a autorização ou com a recusa, nunca as duas.
-        if (page == null || values == null || !values.containsKey("state")) return null;
-        if (values.containsKey("code") == values.containsKey("error")) return null;
+        if (page == null) return Reading.refused("página desconhecida");
+        if (values == null) return Reading.refused("parâmetro fora do formato");
+        if (!values.containsKey("state")) return Reading.refused("sem state");
+        if (values.containsKey("code") == values.containsKey("error")) return Reading.refused("sem code nem error, ou com os dois");
 
         StringBuilder target = new StringBuilder(appUrl).append(page);
         char separator = '?';
@@ -61,7 +86,7 @@ final class GoogleReturn {
             target.append(separator).append(value.getKey()).append('=').append(URLEncoder.encode(value.getValue(), StandardCharsets.UTF_8));
             separator = '&';
         }
-        return target.toString();
+        return new Reading(target.toString(), null);
     }
 
     /** {@code null} quando há parâmetro desconhecido, repetido ou fora do formato. */

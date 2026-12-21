@@ -1,13 +1,10 @@
 package br.com.vegajus.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import android.content.SharedPreferences;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
 import org.junit.Test;
 
 public class PendingReturnTest {
@@ -16,11 +13,12 @@ public class PendingReturnTest {
     private static final String PAGE = "https://app.vegajus.com.br/entrar/google/retorno?code=c&state=desktop.s";
 
     private final Disk disk = new Disk();
+    private final Disk trail = new Disk();
     private long now = 1_000_000;
 
     /** Cada tela nova lê o mesmo disco. */
     private PendingReturn screen() {
-        return new PendingReturn(disk, new GoogleReturn("vegajus", "https://app.vegajus.com.br"), () -> now);
+        return new PendingReturn(disk, new GoogleReturn("vegajus", "https://app.vegajus.com.br"), () -> now, new Trail(trail, () -> now));
     }
 
     @Test
@@ -85,115 +83,49 @@ public class PendingReturnTest {
         assertEquals("https://app.vegajus.com.br/entrar/google/retorno?code=d&state=desktop.t", screen().page());
     }
 
-    /** Só o que PendingReturn usa. */
-    private static final class Disk implements SharedPreferences, SharedPreferences.Editor {
+    @Test
+    public void mesmoLinkNaMesmaTelaNaoAbreDeNovo() {
+        PendingReturn screen = screen();
+        assertEquals(PAGE, screen.receive(LINK));
+        // Dois toques em "Abrir o VegaJus", antes e depois de a página aparecer.
+        assertNull(screen.receive(LINK));
+        screen.shown(PAGE);
+        assertNull(screen.receive(LINK));
+        // E não volta a ficar pendente para a próxima tela.
+        assertNull(screen().page());
+        assertEquals(PAGE.replace("code=c", "code=d"), screen.receive(LINK.replace("code=c", "code=d")));
+    }
 
-        final Map<String, Object> values = new HashMap<>();
+    @Test
+    public void telaRefeitaComOPendenteAbertoIgnoraOMesmoLink() {
+        screen().receive(LINK);
+        PendingReturn refeita = screen();
+        assertEquals(PAGE, refeita.page());
+        assertNull(refeita.receive(LINK));
+        assertEquals(PAGE, screen().page());
+    }
 
-        @Override
-        public String getString(String key, String fallback) {
-            return (String) values.getOrDefault(key, fallback);
-        }
+    @Test
+    public void paginaQueNaoAbriuAceitaOMesmoLinkDeNovo() {
+        PendingReturn screen = screen();
+        screen.receive(LINK);
+        screen.lost();
+        assertEquals(PAGE, screen.receive(LINK));
+    }
 
-        @Override
-        public long getLong(String key, long fallback) {
-            return (Long) values.getOrDefault(key, fallback);
-        }
-
-        @Override
-        public Editor edit() {
-            return this;
-        }
-
-        @Override
-        public Editor putString(String key, String value) {
-            values.put(key, value);
-            return this;
-        }
-
-        @Override
-        public Editor putLong(String key, long value) {
-            values.put(key, value);
-            return this;
-        }
-
-        @Override
-        public Editor clear() {
-            values.clear();
-            return this;
-        }
-
-        @Override
-        public boolean commit() {
-            return true;
-        }
-
-        @Override
-        public void apply() {}
-
-        @Override
-        public Map<String, ?> getAll() {
-            return values;
-        }
-
-        @Override
-        public boolean contains(String key) {
-            return values.containsKey(key);
-        }
-
-        @Override
-        public Set<String> getStringSet(String key, Set<String> fallback) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public int getInt(String key, int fallback) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public float getFloat(String key, float fallback) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean getBoolean(String key, boolean fallback) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Editor putStringSet(String key, Set<String> value) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Editor putInt(String key, int value) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Editor putFloat(String key, float value) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Editor putBoolean(String key, boolean value) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Editor remove(String key) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void registerOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener listener) {
-            throw new UnsupportedOperationException();
-        }
+    @Test
+    public void rastroNaoGuardaCodeNemState() {
+        String link = "vegajus://google/entrar?code=SEGREDO1&state=desktop.SEGREDO2";
+        PendingReturn screen = screen();
+        screen.receive(link);
+        screen.receive(link);
+        screen().page();
+        for (String bad : new String[] { link + "&x=SEGREDO3", link + "#SEGREDO3", link + " SEGREDO3", "vegajus://SEGREDO3/entrar", "vegajus://google/SEGREDO3" }) screen.receive(bad);
+        String text = new Trail(trail, () -> now).text();
+        assertFalse(text, text.contains("SEGREDO") || text.contains("desktop"));
+        assertEquals(text, 8, text.split("\n").length);
+        assertTrue(text, text.contains("link aceito: /entrar/google/retorno"));
+        assertTrue(text, text.contains("link repetido"));
+        assertTrue(text, text.contains("link recusado: parâmetro fora do formato"));
     }
 }

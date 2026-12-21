@@ -13,14 +13,17 @@ final class OutsideLinks {
 
     private final Activity activity;
     private final AppAddress address;
+    private final Trail trail;
 
-    OutsideLinks(Activity activity, AppAddress address) {
+    OutsideLinks(Activity activity, AppAddress address, Trail trail) {
         this.activity = activity;
         this.address = address;
+        this.trail = trail;
     }
 
     void open(String url) {
         if (address.targetOf(url) != AppAddress.Target.OUTSIDE) return;
+        trail.add("saída do app: " + Trail.site(url));
         Uri uri = Uri.parse(url);
         boolean web = "http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme());
         Intent view = new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -35,6 +38,7 @@ final class OutsideLinks {
         } else if (start(view)) {
             return;
         }
+        trail.add("nenhum aplicativo abriu a saída");
         Notice.show(activity, activity.getString(R.string.sem_aplicativo));
     }
 

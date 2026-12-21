@@ -5,7 +5,10 @@ import android.webkit.WebView;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import com.getcapacitor.Bridge;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.IOException;
 import java.io.InputStream;
@@ -47,6 +50,12 @@ public class PageSupport extends Plugin {
             if (isMainFrame && message.getData() != null) receive(message.getData());
         });
         WebViewCompat.addDocumentStartJavaScript(webView, script(getContext().getAssets()), origins);
+    }
+
+    /** Rastro da volta do Google, mostrado pelo site em Configurações › Download. */
+    @PluginMethod
+    public void diagnostics(PluginCall call) {
+        call.resolve(new JSObject().put("text", Trail.of(getContext()).text()));
     }
 
     private void receive(String data) {
