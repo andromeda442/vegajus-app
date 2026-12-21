@@ -95,11 +95,16 @@ android {
             buildConfigField 'boolean', 'INSPECIONAVEL', 'true'
         }
     }
+    // src/cliente vale para as duas do cliente (só o bloqueio, que ali não faz nada).
     // src/painel vale para as duas variantes do painel; src/admin e src/adminLocal têm só o nome e a rede de cada uma.
     sourceSets {
         [admin, adminLocal].each {
             it.manifest.srcFile 'src/painel/AndroidManifest.xml'
             it.res.srcDir 'src/painel/res'
+            it.java.srcDir 'src/painel/java'
+        }
+        [producao, local].each {
+            it.java.srcDir 'src/cliente/java'
         }
     }
     buildTypes {
@@ -118,8 +123,9 @@ dependencies {
     implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion"
     implementation "androidx.browser:browser:1.9.0"
     implementation project(':capacitor-android')
-    // Passkey na WebView: só no painel, para o APK do cliente não crescer.
+    // Passkey na WebView e digital ao abrir: só no painel, para o APK do cliente não crescer.
     ['adminImplementation', 'adminLocalImplementation'].each {
+        add(it, "androidx.biometric:biometric:$rootProject.ext.androidxBiometricVersion")
         add(it, "androidx.credentials:credentials:$rootProject.ext.androidxCredentialsVersion")
         add(it, "androidx.credentials:credentials-play-services-auth:$rootProject.ext.androidxCredentialsVersion")
     }

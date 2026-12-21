@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
     private OutsideLinks outside;
     private Popups popups;
     private FailureScreen failure;
+    private AppLock lock;
     private boolean firstPageShown;
     private boolean passkeyMissing;
 
@@ -41,7 +42,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         long splashStart = SystemClock.elapsedRealtime();
-        splash.setKeepOnScreenCondition(() -> !firstPageShown && SystemClock.elapsedRealtime() - splashStart < SPLASH_LIMIT_MS);
+        splash.setKeepOnScreenCondition(() -> !firstPageShown && !locked() && SystemClock.elapsedRealtime() - splashStart < SPLASH_LIMIT_MS);
 
         config = capacitorConfig();
         registerPlugin(PageSupport.class);
@@ -59,6 +60,7 @@ public class MainActivity extends BridgeActivity {
         outside = new OutsideLinks(this, address);
         failure = new FailureScreen(root, webView);
         popups = new Popups(this, root, address, outside);
+        lock = new AppLock(this, root);
         webView.getSettings().setSupportMultipleWindows(true);
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
         webView.setWebChromeClient(new AppChromeClient(bridge, new FileChooser(this), popups));
@@ -70,6 +72,10 @@ public class MainActivity extends BridgeActivity {
             new OnBackPressedCallback(true) {
                 @Override
                 public void handleOnBackPressed() {
+                    if (lock.isLocked()) {
+                        moveTaskToBack(true);
+                        return;
+                    }
                     if (popups.closeTop()) return;
                     if (failure.isShown()) {
                         moveTaskToBack(true);
@@ -102,6 +108,28 @@ public class MainActivity extends BridgeActivity {
         String link = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getDataString() : null;
         String page = address.isApp(link) ? link : googleReturn.pageFor(link);
         if (page != null) failure.leaveTo(page);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (lock != null) lock.started();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (lock != null) lock.resumed();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (lock != null) lock.stopped();
+    }
+
+    private boolean locked() {
+        return lock != null && lock.isLocked();
     }
 
     @Override

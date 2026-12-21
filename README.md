@@ -47,6 +47,8 @@ Todas convivem no mesmo aparelho.
 - **Não publique em Release nem em página de download.** O APK só sai de dentro do painel, com o login feito (tela "Segurança"). Ele vai embutido no backend: gere com `./gerar.sh admin`, copie para `src/main/resources/platform-app/VegaJus-Admin.apk` do `vegajus-backend` e ajuste `app.properties` com a mesma versão.
 - Versão própria no bloco `admin` do `package.json`; a do app do cliente não muda junto.
 - O que muda da casca: ícone de fundo musgo com horizonte em grafite, estrelas em verde-limão e órbita em creme, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
+- **Digital ao abrir** (`AppLock`, em `src/painel/java`): pede a biometria forte ao abrir e na volta depois de 1 minuto fora, sem aceitar o PIN. Sem digital cadastrada, o app explica e não abre. A tela do painel fica fora das capturas e da lista de recentes (`FLAG_SECURE`), então `adb screencap` sai preto.
+- **Sessão:** entrou com a passkey, dura 7 dias desde o último uso (teto de 30) e se renova sozinha. As regras estão em `docs/administracao-plataforma.md` do backend.
 - **Passkey** (`Passkeys`): a WebView usa o gerenciador de senhas do Android (9 ou mais novo). Depende do pacote e da impressão da chave em `/.well-known/assetlinks.json` do painel e da origem do app aceita pelo backend. Essa origem não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
 
 ## Chave
@@ -80,6 +82,7 @@ Em `android/app/src/main/`:
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
 - `Passkeys`: liga a passkey na WebView, só no app do painel.
+- `AppLock`: a digital ao abrir. A versão de `src/painel/java` bloqueia; a de `src/cliente/java` não faz nada. `AwayTimer` conta o tempo fora.
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
 
@@ -101,5 +104,5 @@ O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar(
 
 - **Conectar WhatsApp e Meta Ads** abre o login da Meta no navegador, que não devolve o resultado ao app: faça pelo computador.
 - Encerrar o app à força no mesmo segundo em que a tela do Google abre perde o pedido, e a volta é recusada. É só começar de novo.
-- A sessão dura o prazo do cookie do backend.
+- No app do painel, quem entra com senha tem a sessão curta do navegador; só a passkey abre a longa.
 - A prévia de PDF do site exige o "Android System WebView" atualizado na Play Store. Baixar o PDF funciona em qualquer versão.
