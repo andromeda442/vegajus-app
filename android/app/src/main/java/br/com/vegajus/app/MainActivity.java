@@ -62,6 +62,7 @@ public class MainActivity extends BridgeActivity {
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
         webView.setWebChromeClient(new AppChromeClient(bridge, new FileChooser(this), popups));
         bridge.setWebViewClient(new AppWebViewClient());
+        Passkeys.enable(webView);
 
         getOnBackPressedDispatcher().addCallback(
             this,
@@ -105,7 +106,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onPause() {
         super.onPause();
-        // Grava a sessão em disco agora: o Android pode encerrar o app a qualquer momento depois daqui.
+        // Grava a sessão em disco agora, inclusive a renovada: o Android pode encerrar o app a qualquer momento daqui.
         CookieManager.getInstance().flush();
     }
 

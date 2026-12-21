@@ -67,6 +67,7 @@ Em `android/app/src/main/`:
 - `GoogleReturn`: confere o endereço `vegajus://google/…` que volta do navegador.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
+- `Passkeys`: liga a passkey na WebView.
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
 
@@ -80,6 +81,16 @@ O Google recusa login em janela embutida. O site manda o endereço do Google, a 
 
 As regras do lado do site estão em `docs/autenticacao.md` do web client e exigem o app 1.2.0 ou mais novo. Desde a versão 11 do Android a aba fecha sozinha na volta; nas anteriores o navegador abre separado e a aba fica.
 
+## Entrar com a digital
+
+`Passkeys` liga a passkey na WebView, pelo gerenciador de senhas do Android (9 ou mais novo). O site mostra "Entrar com a digital" a partir do app 1.3.0; o app não tem bloqueio ao abrir. Para funcionar em produção, três coisas precisam estar no ar:
+
+- o pacote e a impressão da chave em `/.well-known/assetlinks.json` do site, com `delegate_permission/common.get_login_creds`;
+- a origem do app aceita pelo backend (`auth.passkey.app-origins`). Ela não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`;
+- o APK assinado com a chave de sempre.
+
+A sessão longa fica num cookie que só a rota de renovação recebe; `MainActivity.onPause` o grava em disco. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
+
 ## Voltar e o site
 
 O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar()` em `assets/vegajus-app.js`): primeiro fecha o teclado, depois a lista, o menu ou a janela aberta e, por fim, a tela. Uma tela que precise tratar o voltar sozinha (a conversa do WhatsApp volta à lista) cancela o evento `vegajus:voltar`; no web client isso é o `use-app-back`.
@@ -88,5 +99,5 @@ O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar(
 
 - **Conectar WhatsApp e Meta Ads** abre o login da Meta no navegador, que não devolve o resultado ao app: faça pelo computador.
 - Encerrar o app à força no mesmo segundo em que a tela do Google abre perde o pedido, e a volta é recusada. É só começar de novo.
-- A sessão dura o prazo do cookie do backend.
+- A sessão dura 30 dias desde o último uso (teto de 180) para quem entra com a digital, e se renova sozinha. Com senha, código ou Google, dura o mesmo que no navegador.
 - A prévia de PDF do site exige o "Android System WebView" atualizado na Play Store. Baixar o PDF funciona em qualquer versão.
