@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Marca do ícone do app: a de marca.xml com traço intermediário, porque o fino some no tamanho do ícone. O contorno que recorta o V e a bolinha é da cor do fundo: use só sobre @color/fundo_icone. -->
+<!-- Frente do ícone do app, sobre @color/fundo_icone: versão do favicon, com traço grosso, estrela maior e três raios. Gerado por icones/gerar-marca.py; não edite à mão. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="0.96" android:scaleY="0.96" android:translateX="23.28" android:translateY="23.28">
-        <path android:pathData="M2.00,32a30,30 0 1,0 60,0a30,30 0 1,0 -60,0Z" android:strokeColor="#F4F1E8" android:strokeWidth="1.1" android:strokeLineCap="butt" />
-        <path android:pathData="M6.5,48A30,30 0 0,0 57.5,48A46,46 0 0,0 6.5,48Z" android:fillColor="#A4DE02" />
-        <path android:pathData="M21.50,48.70L22.17,50.48L24.07,50.57L22.58,51.75L23.09,53.58L21.50,52.53L19.91,53.58L20.42,51.75L18.93,50.57L20.83,50.48ZM32.00,50.70L32.67,52.48L34.57,52.57L33.08,53.75L33.59,55.58L32.00,54.53L30.41,55.58L30.92,53.75L29.43,52.57L31.33,52.48ZM42.50,48.70L43.17,50.48L45.07,50.57L43.58,51.75L44.09,53.58L42.50,52.53L40.91,53.58L41.42,51.75L39.93,50.57L41.83,50.48Z" android:fillColor="#2A2D33" />
-        <path android:pathData="M56.67,13.02A27,7.5 -24 0,1 7.33,34.98A27,7.5 -24 0,1 56.67,13.02Z" android:strokeColor="#A4DE02" android:strokeWidth="1.2" android:strokeLineCap="butt" android:strokeAlpha="0.38" />
-        <path android:pathData="M23.67,19.69A27,7.5 -24 0,1 56.67,13.02" android:strokeColor="#A4DE02" android:strokeWidth="1.2" android:strokeLineCap="butt" />
-        <path android:pathData="M21,14L32,41L43,14" android:strokeColor="#2A2D33" android:strokeWidth="7.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-        <path android:pathData="M21,14L32,41L43,14" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round">
+    <group android:scaleX="0.4821" android:scaleY="0.4821" android:translateX="28.948" android:translateY="28.933">
+        <path android:pathData="M60,60L98,98" android:strokeColor="#A4DE02" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M60,60L22,98" android:strokeColor="#A4DE02" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M60,60L60,88" android:strokeColor="#A4DE02" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M30,30L60,60L98,22" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round">
             <aapt:attr name="android:strokeColor">
-                <gradient android:type="linear" android:startX="18" android:startY="12" android:endX="46" android:endY="42">
+                <gradient android:type="linear" android:startX="14" android:startY="10" android:endX="106" android:endY="100">
                     <item android:offset="0" android:color="#F7F8FA" />
                     <item android:offset="0.28" android:color="#AAB2BC" />
                     <item android:offset="0.5" android:color="#EEF0F3" />
-                    <item android:offset="0.72" android:color="#8D96A1" />
+                    <item android:offset="0.74" android:color="#8D96A1" />
                     <item android:offset="1" android:color="#DFE3E8" />
                 </gradient>
             </aapt:attr>
         </path>
-        <path android:pathData="M56.67,13.02A27,7.5 -24 0,1 7.33,34.98" android:strokeColor="#A4DE02" android:strokeWidth="1.2" android:strokeLineCap="butt" android:strokeAlpha="0.38" />
-        <path android:pathData="M54.07,13.02a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0Z" android:fillColor="#A4DE02" android:strokeColor="#2A2D33" android:strokeWidth="1.4" />
+        <path android:pathData="M12.00,-1.00L14.26,9.74L25.00,12.00L14.26,14.26L12.00,25.00L9.74,14.26L-1.00,12.00L9.74,9.74Z" android:fillColor="#A4DE02" />
     </group>
 </vector>

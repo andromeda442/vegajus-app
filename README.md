@@ -76,7 +76,7 @@ Em `android/app/src/main/`:
 
 ## Marca
 
-Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada na abertura e na tela de falha; `marca_icone.xml`, a mesma com traço um pouco mais grosso, usada no ícone; e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo: `@color/grafite` em `marca.xml` e `@color/fundo_icone` em `marca_icone.xml`. Se um fundo mudar, mude também o recorte.
+"Estrela distante" (21/12/2026): V em prata, estrela verde de quatro pontas no alto à esquerda e raios verdes saindo do vértice. Sempre parada. `icones/gerar-marca.py` gera tudo a partir das coordenadas dos mestres (`handoffs/logo-estrela/` no workspace); não edite os arquivos gerados à mão. Saídas: `res/drawable/marca.xml` (marca completa, seis raios finos), usada na abertura e nas telas de falha e bloqueio; `marca_icone.xml` (versão do favicon: traço grosso, estrela maior, três raios), a frente do ícone sobre `@color/fundo_icone`; `marca_monocromatica.xml`, para os ícones com tema do Android 13; no VegaJus Admin, `painel/res/drawable/marca_icone_painel.xml`, com estrela e raios em creme sobre o musgo; e os SVG e PNG de `icones/`. Tudo cabe no círculo de 66 dp do quadro de 108 dp. Não há recorte da cor do fundo: um fundo novo não exige mudar o desenho.
 
 ## Google (entrar, Agenda/Meet e Ads)
 
