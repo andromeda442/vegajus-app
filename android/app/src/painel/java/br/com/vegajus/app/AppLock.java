@@ -19,6 +19,9 @@ import androidx.core.content.ContextCompat;
 /**
  * Digital do app do painel: ao abrir e na volta depois de 1 minuto fora. Só biometria forte, sem cair no PIN. Enquanto
  * ela não vem, uma tela cobre o painel; e o painel nunca sai em captura nem na lista de apps recentes.
+ *
+ * O foco diz ao site se ele está liberado: coberta, a página não o tem; liberada, volta a ter ({@code document.hasFocus()}).
+ * O login do painel espera por isso para pedir a passkey sem disputar com a digital daqui.
  */
 final class AppLock {
 
@@ -27,18 +30,22 @@ final class AppLock {
     private final AppCompatActivity activity;
     private final AwayTimer away = new AwayTimer(AWAY_LIMIT_MS);
     private final View cover;
+    private final View page;
     private final BiometricPrompt prompt;
     private boolean locked = true;
     /** Uma janela por entrada no app: quem cancelou pede de novo pelo botão. */
     private boolean asked;
 
-    AppLock(AppCompatActivity activity, ViewGroup root) {
+    AppLock(AppCompatActivity activity, ViewGroup root, View page) {
         this.activity = activity;
+        this.page = page;
         activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         cover = LayoutInflater.from(activity).inflate(R.layout.bloqueio, root, false);
         // Acima de qualquer camada que entre depois, como a tela de falha e as janelas do site.
         cover.setElevation(activity.getResources().getDisplayMetrics().density * 64);
         cover.setOutlineProvider(null);
+        // Sem isto o Android recusa o foco com a tela em modo de toque, e a página coberta continua com ele.
+        cover.setFocusableInTouchMode(true);
         root.addView(cover);
         prompt = new BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), new Answer());
         show();
@@ -131,6 +138,7 @@ final class AppLock {
         public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
             locked = false;
             show();
+            page.requestFocus();
         }
 
         @Override

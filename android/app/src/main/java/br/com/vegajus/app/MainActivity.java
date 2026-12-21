@@ -60,7 +60,7 @@ public class MainActivity extends BridgeActivity {
         outside = new OutsideLinks(this, address);
         failure = new FailureScreen(root, webView);
         popups = new Popups(this, root, address, outside);
-        lock = new AppLock(this, root);
+        lock = new AppLock(this, root, webView);
         webView.getSettings().setSupportMultipleWindows(true);
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
         webView.setWebChromeClient(new AppChromeClient(bridge, new FileChooser(this), popups));
