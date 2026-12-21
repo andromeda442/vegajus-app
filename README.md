@@ -46,7 +46,7 @@ Todas convivem no mesmo aparelho.
 
 - **Não publique em Release nem em página de download.** O APK só sai de dentro do painel, com o login feito (tela "Segurança"). Ele vai embutido no backend: gere com `./gerar.sh admin`, copie para `src/main/resources/platform-app/VegaJus-Admin.apk` do `vegajus-backend` e ajuste `app.properties` com a mesma versão.
 - Versão própria no bloco `admin` do `package.json`; a do app do cliente não muda junto.
-- O que muda da casca: ícone de fundo musgo, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
+- O que muda da casca: ícone de fundo musgo com horizonte em grafite, estrelas em verde-limão e órbita em creme, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
 - **Passkey** (`Passkeys`): a WebView usa o gerenciador de senhas do Android (9 ou mais novo). Depende do pacote e da impressão da chave em `/.well-known/assetlinks.json` do painel e da origem do app aceita pelo backend. Essa origem não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
 
 ## Chave
