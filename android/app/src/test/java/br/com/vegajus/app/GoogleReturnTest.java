@@ -96,4 +96,12 @@ public class GoogleReturnTest {
         assertNull(google.pageFor(""));
         assertNull(google.pageFor(null));
     }
+
+    @Test
+    public void painelNaoTemVoltaDoGoogle() {
+        GoogleReturn painel = new GoogleReturn("", "https://admin.vegajus.com.br");
+        for (String link : new String[] { "vegajus://google/entrar?code=c&state=desktop.s", "://google/entrar?code=c&state=desktop.s", "//google/entrar?code=c&state=desktop.s" }) {
+            assertNull(painel.pageFor(link));
+        }
+    }
 }

@@ -24,7 +24,7 @@ import com.getcapacitor.CapConfig;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Tela única do app: a WebView com o VegaJus de produção e o que o Android precisa completar em volta dela. */
+/** Tela única do app: a WebView com o VegaJus (o app do cliente ou o painel, conforme a variante) e o que o Android precisa completar em volta dela. */
 public class MainActivity extends BridgeActivity {
 
     private static final long SPLASH_LIMIT_MS = 8_000;
@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
     private Popups popups;
     private FailureScreen failure;
     private boolean firstPageShown;
+    private boolean passkeyMissing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +63,7 @@ public class MainActivity extends BridgeActivity {
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
         webView.setWebChromeClient(new AppChromeClient(bridge, new FileChooser(this), popups));
         bridge.setWebViewClient(new AppWebViewClient());
+        passkeyMissing = BuildConfig.PASSKEY && !Passkeys.enable(webView);
 
         getOnBackPressedDispatcher().addCallback(
             this,
@@ -118,7 +120,7 @@ public class MainActivity extends BridgeActivity {
         }
         return new CapConfig.Builder(this)
             .setServerUrl(BuildConfig.APP_URL)
-            .setAppendedUserAgentString("VegaJusApp/" + BuildConfig.VERSION_NAME)
+            .setAppendedUserAgentString(BuildConfig.NAVEGADOR + "/" + BuildConfig.VERSION_NAME)
             .setBackgroundColor("#0A0B0D")
             .setWebContentsDebuggingEnabled(BuildConfig.INSPECIONAVEL)
             .setLoggingEnabled(BuildConfig.INSPECIONAVEL)
@@ -167,6 +169,10 @@ public class MainActivity extends BridgeActivity {
             super.onPageCommitVisible(view, url);
             firstPageShown = true;
             failure.pageShown();
+            if (passkeyMissing && !failure.isShown()) {
+                passkeyMissing = false;
+                Notice.show(MainActivity.this, getString(R.string.sem_passkey));
+            }
         }
 
         @Override

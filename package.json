@@ -11,5 +11,9 @@
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"
   },
-  "versionCode": 7
+  "versionCode": 7,
+  "admin": {
+    "version": "1.0.0",
+    "versionCode": 1
+  }
 }

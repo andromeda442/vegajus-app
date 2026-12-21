@@ -2,6 +2,8 @@
 
 App com tela própria: uma WebView (Capacitor 9) que abre `https://app.vegajus.com.br`. Mudança de tela chega pelo deploy do web client; só mudança neste projeto pede APK novo.
 
+O mesmo projeto gera o **VegaJus Admin**, que abre o painel da plataforma (veja "App do painel").
+
 ## Gerar uma versão nova
 
 1. Suba `version` e `versionCode` em `package.json`. O Android recusa instalar por cima um `versionCode` menor.
@@ -35,8 +37,17 @@ Precisa do JDK 25 do Homebrew (ou `VEGAJUS_JAVA_HOME`) e do Android SDK em `~/.b
 | --- | --- | --- | --- | --- |
 | `producao` | `br.com.vegajus.app` | `https://app.vegajus.com.br` | `vegajus://` | desligada |
 | `local` | `br.com.vegajus.app.local` | `http://localhost:5175` | `vegajus-dev://` | ligada |
+| `admin` | `br.com.vegajus.admin` | `https://admin.vegajus.com.br` | não tem | desligada |
+| `adminLocal` | `br.com.vegajus.admin.local` | `http://admin.localhost:5175` | não tem | ligada |
 
-As duas convivem no mesmo aparelho.
+Todas convivem no mesmo aparelho.
+
+## App do painel (VegaJus Admin)
+
+- **Não publique em Release nem em página de download.** O APK só sai de dentro do painel, com o login feito (tela "Segurança"). Ele vai embutido no backend: gere com `./gerar.sh admin`, copie para `src/main/resources/platform-app/VegaJus-Admin.apk` do `vegajus-backend` e ajuste `app.properties` com a mesma versão.
+- Versão própria no bloco `admin` do `package.json`; a do app do cliente não muda junto.
+- O que muda da casca: ícone de fundo musgo, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
+- **Passkey** (`Passkeys`): a WebView usa o gerenciador de senhas do Android (9 ou mais novo). Depende do pacote e da impressão da chave em `/.well-known/assetlinks.json` do painel e da origem do app aceita pelo backend. Essa origem não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
 
 ## Chave
 
@@ -55,6 +66,7 @@ $ANDROID_HOME/emulator/emulator -avd vegajus -no-audio
 ./gerar.sh local && ~/.bubblewrap/android_sdk/platform-tools/adb reverse tcp:5175 tcp:5175 && ~/.bubblewrap/android_sdk/platform-tools/adb install -r android/app/build/outputs/apk/local/release/app-local-release.apk
 ```
 
+- `adminLocal` usa o mesmo `adb reverse`; o WebView resolve `admin.localhost` sozinho.
 - `localhost` com `adb reverse`, e não `10.0.2.2`: a WebView só libera câmera e microfone em endereço seguro, e `localhost` conta como seguro.
 - `-no-audio`: com o áudio do Mac, o emulador travou ao abrir o microfone. Sem ele, a gravação funciona em silêncio.
 
@@ -67,6 +79,7 @@ Em `android/app/src/main/`:
 - `GoogleReturn`: confere o endereço `vegajus://google/…` que volta do navegador.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
+- `Passkeys`: liga a passkey na WebView, só no app do painel.
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
 

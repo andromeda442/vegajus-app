@@ -48,4 +48,22 @@ public class AppAddressTest {
         assertFalse(address.isApp("https://api.vegajus.com.br/x"));
         assertFalse(address.isApp("blob:https://app.vegajus.com.br/1"));
     }
+
+    @Test
+    public void noPainelSoOPainelEAApiFicamNaTela() {
+        AppAddress painel = new AppAddress("https://admin.vegajus.com.br", "api.vegajus.com.br");
+        assertEquals(Target.INSIDE, painel.targetOf("https://admin.vegajus.com.br/escritorios"));
+        assertEquals(Target.INSIDE, painel.targetOf("https://api.vegajus.com.br/api/admin/offices"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("https://app.vegajus.com.br/casos"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("https://admin.vegajus.com.br.exemplo.com/"));
+        assertTrue(painel.isApp("https://admin.vegajus.com.br/nao-fui-eu#token"));
+        assertFalse(painel.isApp("https://app.vegajus.com.br/"));
+    }
+
+    @Test
+    public void noPainelLocalAApiEAMesmaOrigem() {
+        AppAddress painel = new AppAddress("http://admin.localhost:5175", "admin.localhost");
+        assertEquals(Target.INSIDE, painel.targetOf("http://admin.localhost:5175/api/admin/audit"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("http://localhost:5175/"));
+    }
 }
