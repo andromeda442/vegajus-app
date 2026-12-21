@@ -46,7 +46,7 @@ Todas convivem no mesmo aparelho.
 
 - **Não publique em Release nem em página de download.** O APK só sai de dentro do painel, com o login feito (tela "Segurança"). Ele vai embutido no backend: gere com `./gerar.sh admin`, copie para `src/main/resources/platform-app/VegaJus-Admin.apk` do `vegajus-backend` e ajuste `app.properties` com a mesma versão.
 - Versão própria no bloco `admin` do `package.json`; a do app do cliente não muda junto.
-- O que muda da casca: ícone de fundo musgo com horizonte em grafite, estrelas em verde-limão e órbita em creme, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
+- O que muda da casca: ícone de fundo musgo com o V em prata e a estrela e os raios em creme, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
 - **Digital ao abrir** (`AppLock`, em `src/painel/java`): pede a biometria forte ao abrir e na volta depois de 1 minuto fora, sem aceitar o PIN. Sem digital cadastrada, o app explica e não abre. A tela do painel fica fora das capturas e da lista de recentes (`FLAG_SECURE`), então `adb screencap` sai preto. Coberta, a página não tem o foco; liberada, recebe-o de volta. O site usa isso para pedir a passkey do login só depois da liberação (1.1.1 ou mais novo).
 - **Sessão:** entrou com a passkey, dura 7 dias desde o último uso (teto de 30) e se renova sozinha. As regras estão em `docs/administracao-plataforma.md` do backend.
 - **Passkey** (`Passkeys`): a WebView usa o gerenciador de senhas do Android (9 ou mais novo). Depende do pacote e da impressão da chave em `/.well-known/assetlinks.json` do painel e da origem do app aceita pelo backend. Essa origem não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
@@ -88,7 +88,7 @@ Em `android/app/src/main/`:
 
 ## Marca
 
-Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawable/marca.xml`, usada na abertura e na tela de falha; `marca_icone.xml`, a mesma com traço um pouco mais grosso, usada no ícone; e `marca_monocromatica.xml`, usada nos ícones com tema do Android 13. O contorno que recorta o V tem a cor do fundo: `@color/grafite` em `marca.xml` e `@color/fundo_icone` em `marca_icone.xml`. Se um fundo mudar, mude também o recorte.
+"Estrela distante" (21/12/2026): V em prata, estrela verde de quatro pontas no alto à esquerda e raios verdes saindo do vértice. Sempre parada. `icones/gerar-marca.py` gera tudo a partir das coordenadas dos mestres (`handoffs/logo-estrela/` no workspace); não edite os arquivos gerados à mão. Saídas: `res/drawable/marca.xml` (marca completa, seis raios finos), usada na abertura e nas telas de falha e bloqueio; `marca_icone.xml` (versão do favicon: traço grosso, estrela maior, três raios), a frente do ícone sobre `@color/fundo_icone`; `marca_monocromatica.xml`, para os ícones com tema do Android 13; no VegaJus Admin, `painel/res/drawable/marca_icone_painel.xml`, com estrela e raios em creme sobre o musgo; e os SVG e PNG de `icones/`. Tudo cabe no círculo de 66 dp do quadro de 108 dp. Não há recorte da cor do fundo: um fundo novo não exige mudar o desenho.
 
 ## Google (entrar, Agenda/Meet e Ads)
 
