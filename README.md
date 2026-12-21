@@ -65,6 +65,7 @@ Em `android/app/src/main/`:
 - `MainActivity`: configuração, barras do sistema, voltar, sessão e falha de carregamento.
 - `AppAddress` e `OutsideLinks`: o que fica no app e o que abre fora.
 - `GoogleReturn`: confere o endereço `vegajus://google/…` que volta do navegador.
+- `PendingReturn`: guarda essa volta até a página aparecer.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
 - `Passkeys`: liga a passkey na WebView.
@@ -78,6 +79,8 @@ Sempre parada. `icones/` tem o desenho em SVG e os PNG. No app ela é `res/drawa
 ## Google (entrar, Agenda/Meet e Ads)
 
 O Google recusa login em janela embutida. O site manda o endereço do Google, a casca abre uma aba do navegador, e o navegador devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. `GoogleReturn` só aceita o formato exato e abre no app a página de retorno do site, que confere o `state` guardado e conclui. O app não troca código por sessão. Qualquer endereço fora do formato só traz o app para a frente.
+
+O Android pode encerrar a página, a tela ou o app inteiro enquanto a pessoa está no navegador, e o link não chega de novo. Por isso `PendingReturn` grava a volta em disco antes de abri-la, por até 10 minutos (a validade do `state` no servidor), e toda tela nova procura o que ficou por mostrar. A volta é apagada quando a página aparece, e só então: ela vale uma vez.
 
 As regras do lado do site estão em `docs/autenticacao.md` do web client e exigem o app 1.2.0 ou mais novo. Desde a versão 11 do Android a aba fecha sozinha na volta; nas anteriores o navegador abre separado e a aba fica.
 

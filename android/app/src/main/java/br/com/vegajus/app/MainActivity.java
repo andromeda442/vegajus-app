@@ -30,11 +30,12 @@ public class MainActivity extends BridgeActivity {
     private static final long SPLASH_LIMIT_MS = 8_000;
 
     private final AppAddress address = new AppAddress(BuildConfig.APP_URL, BuildConfig.API_HOST);
-    private final GoogleReturn googleReturn = new GoogleReturn(BuildConfig.ESQUEMA, BuildConfig.APP_URL);
     private OutsideLinks outside;
     private Popups popups;
     private FailureScreen failure;
+    private PendingReturn pendingReturn;
     private boolean firstPageShown;
+    private boolean pageGone;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +58,11 @@ public class MainActivity extends BridgeActivity {
         WebView webView = bridge.getWebView();
         outside = new OutsideLinks(this, address);
         failure = new FailureScreen(root, webView);
+        pendingReturn = new PendingReturn(
+            getSharedPreferences("volta-do-google", MODE_PRIVATE),
+            new GoogleReturn(BuildConfig.ESQUEMA, BuildConfig.APP_URL),
+            System::currentTimeMillis
+        );
         popups = new Popups(this, root, address, outside);
         webView.getSettings().setSupportMultipleWindows(true);
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
@@ -86,21 +92,26 @@ public class MainActivity extends BridgeActivity {
 
         // Recriada pelo Android ou reaberta pelos recentes, a tela recebe de novo o mesmo link, que já foi usado.
         boolean reopened = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (!reopened) openLink(getIntent());
+        String page = reopened ? null : pageOf(getIntent());
+        // A volta do Google que a tela anterior recebeu e não chegou a mostrar.
+        if (page == null) page = pendingReturn.page();
+        if (page != null) failure.leaveTo(page);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // O Capacitor também passa por aqui no meio do onCreate, antes de a tela estar pronta.
-        if (failure != null) openLink(intent);
+        if (failure == null) return;
+        String page = pageOf(intent);
+        // Com a página encerrada, quem abre a volta do Google é a tela nova.
+        if (page != null && !pageGone) failure.leaveTo(page);
     }
 
-    /** Link que chegou de fora: a volta do Google ou uma página do app. O que não confere só traz a tela. */
-    private void openLink(Intent intent) {
+    /** Página do link que chegou de fora: a volta do Google, que fica guardada até aparecer, ou uma página do app. */
+    private String pageOf(Intent intent) {
         String link = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getDataString() : null;
-        String page = address.isApp(link) ? link : googleReturn.pageFor(link);
-        if (page != null) failure.leaveTo(page);
+        return address.isApp(link) ? link : pendingReturn.receive(link);
     }
 
     @Override
@@ -168,6 +179,9 @@ public class MainActivity extends BridgeActivity {
             super.onPageCommitVisible(view, url);
             firstPageShown = true;
             failure.pageShown();
+            // Só aqui, e não em onPageFinished, que também avisa quando a página é encerrada no meio da carga.
+            // Se a tela de falha continua, o que apareceu foi o erro da WebView, não a página.
+            if (!pageGone && !failure.isShown()) pendingReturn.shown(url);
         }
 
         @Override
@@ -187,6 +201,7 @@ public class MainActivity extends BridgeActivity {
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             // O Android encerrou a página por falta de memória: recomeça em vez de fechar o app.
+            pageGone = true;
             recreate();
             return true;
         }
