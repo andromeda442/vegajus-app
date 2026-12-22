@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só o fundo do ícone do VegaJus Admin, exceção à regra do grafite (decisão do Elias, 22/12/2026). Abertura e telas seguem em @color/grafite. -->
+    <color name="musgo">#627D01</color>
+</resources>

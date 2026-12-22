@@ -9,7 +9,7 @@ Saídas:
   traço grosso, estrela maior e só os três raios de baixo).
 - android/app/src/main/res/drawable/marca_monocromatica.xml: ícone com tema do Android 13.
 - android/app/src/painel/res/drawable/marca_icone_painel.xml e marca_monocromatica_painel.xml: ícone do VegaJus Admin
-  (mesmo fundo grafite, com um escudo prateado), só se a pasta painel existir.
+  (o desenho do cliente sobre fundo musgo #627D01; o escudo fica só no ícone com tema), só se a pasta painel existir.
 - icones/*.svg e os PNG (rsvg-convert), em fundo grafite #2A2D33.
 
 Tudo cabe no círculo de 66 dp do quadro de 108 dp (zona segura do ícone adaptativo e da abertura).
@@ -27,8 +27,9 @@ V = [(30, 30), (60, 60), (98, 22)]
 RAIOS = [(60, 32), (60, 88), (32, 60), (88, 60), (98, 98), (22, 98)]
 RAIOS_ICONE = [RAIOS[4], RAIOS[5], RAIOS[1]]
 RAIO_SEGURO = 32.0  # o círculo seguro tem raio 33; 1 dp de folga
-# Selo do VegaJus Admin: escudo prateado pequeno à direita, entre a ponta do V e o raio de baixo.
-# É a única diferença entre os ícones dos dois apps (o fundo é grafite nos dois, regra do Elias de 21/12/2026).
+# Selo do VegaJus Admin: escudo pequeno à direita, entre a ponta do V e o raio de baixo. Vai só no ícone com tema, em que o
+# sistema pinta tudo de uma cor e o escudo é a única diferença para o app do cliente. No ícone colorido quem separa os dois
+# é o fundo: musgo no Admin, exceção à regra do grafite (decisão do Elias de 22/12/2026).
 ESCUDO = "M94,53L101,50L108,53L108,60C108,65 105,68.5 101,70C97,68.5 94,65 94,60Z"
 ESCUDO_PONTOS = [(94, 53), (101, 50), (108, 53), (108, 60), (101, 70), (94, 60)]
 PRATA = "#E6E9ED"
@@ -141,7 +142,7 @@ class Marca:
 COMPLETA = Marca(RAIOS, 1, 0.6, 5.5, 8, 1.9)
 # Ícone: mestre vegajus-mark-estrela-favicon.svg (traço 9, estrela 13/3.2, três raios de 2.6).
 ICONE = Marca(RAIOS_ICONE, 2.6, 0.8, 9, 13, 3.2)
-ICONE_ADMIN = Marca(RAIOS_ICONE, 2.6, 0.8, 9, 13, 3.2, selo=True)
+ICONE_ADMIN_TEMA = Marca(RAIOS_ICONE, 2.6, 0.8, 9, 13, 3.2, selo=True)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(RAIZ, "android/app/src/main/res/drawable")
@@ -163,9 +164,9 @@ escrever(os.path.join(RES, "marca_monocromatica.xml"), ICONE.vetor(
 
 PAINEL = os.path.join(RAIZ, "android/app/src/painel/res/drawable")
 if os.path.isdir(PAINEL):
-    escrever(os.path.join(PAINEL, "marca_icone_painel.xml"), ICONE_ADMIN.vetor(
-        "Frente do ícone do VegaJus Admin, sobre @color/fundo_icone: a do app com um escudo prateado à direita.", G, G))
-    escrever(os.path.join(PAINEL, "marca_monocromatica_painel.xml"), ICONE_ADMIN.vetor(
+    escrever(os.path.join(PAINEL, "marca_icone_painel.xml"), ICONE.vetor(
+        "Frente do ícone do VegaJus Admin, sobre @color/musgo: V em prata, estrela e raios em verde-limão.", G, G))
+    escrever(os.path.join(PAINEL, "marca_monocromatica_painel.xml"), ICONE_ADMIN_TEMA.vetor(
         "Ícone com tema do VegaJus Admin: a monocromática do app com o escudo.", "#FFFFFF", "#FFFFFF",
         v_gradiente=False, cor_v="#FFFFFF", cor_selo="#FFFFFF"))
 
