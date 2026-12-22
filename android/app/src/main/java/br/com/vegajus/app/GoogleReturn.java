@@ -49,9 +49,9 @@ final class GoogleReturn {
         return read(link).refusal;
     }
 
-    /** Endereço no esquema do app: uma volta do Google, ainda que fora do formato. */
+    /** Endereço no esquema do app: uma volta do Google, ainda que fora do formato. O painel não tem esquema. */
     boolean isOurs(String link) {
-        return link != null && link.startsWith(scheme + ":");
+        return link != null && !scheme.isEmpty() && link.startsWith(scheme + ":");
     }
 
     private record Reading(String page, String refusal) {

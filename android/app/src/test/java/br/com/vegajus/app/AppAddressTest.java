@@ -48,4 +48,37 @@ public class AppAddressTest {
         assertFalse(address.isApp("https://api.vegajus.com.br/x"));
         assertFalse(address.isApp("blob:https://app.vegajus.com.br/1"));
     }
+
+    @Test
+    public void noPainelSoOPainelEAApiFicamNaTela() {
+        AppAddress painel = new AppAddress("https://admin.vegajus.com.br", "api.vegajus.com.br");
+        assertEquals(Target.INSIDE, painel.targetOf("https://admin.vegajus.com.br/escritorios"));
+        assertEquals(Target.INSIDE, painel.targetOf("https://api.vegajus.com.br/api/admin/offices"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("https://app.vegajus.com.br/casos"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("https://admin.vegajus.com.br.exemplo.com/"));
+        assertTrue(painel.isApp("https://admin.vegajus.com.br/nao-fui-eu#token"));
+        assertFalse(painel.isApp("https://app.vegajus.com.br/"));
+    }
+
+    @Test
+    public void noPainelLocalAApiEAMesmaOrigem() {
+        AppAddress painel = new AppAddress("http://admin.localhost:5175", "admin.localhost");
+        assertEquals(Target.INSIDE, painel.targetOf("http://admin.localhost:5175/api/admin/audit"));
+        assertEquals(Target.OUTSIDE, painel.targetOf("http://localhost:5175/"));
+    }
+
+    @Test
+    public void downloadPublicoDosAppsAbreNoNavegador() {
+        AppAddress app = new AppAddress("https://app.vegajus.com.br", "api.vegajus.com.br");
+        assertEquals(Target.OUTSIDE, app.targetOf("https://api.vegajus.com.br/api/public/apps/android/download"));
+        assertEquals(Target.OUTSIDE, app.targetOf("https://api.vegajus.com.br/api/public/apps/windows-x64/download"));
+        // O link assinado do S3, para onde a API redireciona, também abre fora.
+        assertEquals(Target.OUTSIDE, app.targetOf("https://bucket.s3.sa-east-1.amazonaws.com/user-app/android/1.4.0/VegaJus-1.4.0.apk?X-Amz-Signature=abc"));
+        // O resto da API continua na tela (a lista de versões o site lê por fetch, que não passa por aqui).
+        assertEquals(Target.INSIDE, app.targetOf("https://api.vegajus.com.br/api/public/visits"));
+        assertEquals(Target.INSIDE, app.targetOf("https://api.vegajus.com.br/api/admin/platform-apps"));
+        AppAddress local = new AppAddress("http://localhost:5175", "localhost");
+        assertEquals(Target.OUTSIDE, local.targetOf("http://localhost:5175/api/public/apps/android/download"));
+        assertEquals(Target.INSIDE, local.targetOf("http://localhost:5175/configuracoes"));
+    }
 }

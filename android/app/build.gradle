@@ -1,13 +1,37 @@
 apply plugin: 'com.android.application'
 
-// Versão única do app: "version" e "versionCode" do package.json da raiz.
+// Versão única dos dois apps (VegaJus e VegaJus Admin), e dos apps de computador: "version" do package.json da raiz.
+// O versionCode sai dela: maior*10000 + menor*100 + correção (1.4.0 = 10400). Nenhuma variante tem versão própria.
 def appPackage = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def versionParts = (appPackage.version =~ /^(\d+)\.(\d+)\.(\d+)$/)
+if (!versionParts.matches()) throw new GradleException("Versão fora do formato maior.menor.correção: ${appPackage.version}")
+def (versionMajor, versionMinor, versionPatch) = (1..3).collect { versionParts.group(it) as int }
+if (versionMinor > 99 || versionPatch > 99) throw new GradleException("Menor e correção vão até 99: ${appPackage.version}")
+def unifiedVersionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
 
 // A chave fica fora do Git, em ~/.config/vegajus/android (ver README).
 def signingHome = new File(System.getProperty('user.home'), '.config/vegajus/android')
 def keystoreFile = new File(signingHome, 'vegajus-android.jks')
 def keystorePassword = System.getenv('BUBBLEWRAP_KEYSTORE_PASSWORD')
 def keyPasswordEnv = System.getenv('BUBBLEWRAP_KEY_PASSWORD')
+
+// O painel usa a mesma versão do app do cliente (defaultConfig).
+def doPainel = { flavor, host ->
+    // Sem volta do Google no painel: esquema vazio não casa com link nenhum.
+    flavor.buildConfigField 'String', 'ESQUEMA', '""'
+    flavor.buildConfigField 'String', 'NAVEGADOR', '"VegaJusAdmin"'
+    flavor.buildConfigField 'boolean', 'CAMERA', 'false'
+    // O painel só entra com passkey: avisa quando o aparelho não a tem. No cliente o site esconde o botão.
+    flavor.buildConfigField 'boolean', 'AVISO_SEM_PASSKEY', 'true'
+    flavor.manifestPlaceholders['host'] = host
+    // O filtro da volta do Google sai no manifesto do painel, mas o Android exige o valor antes de juntar os dois.
+    flavor.manifestPlaceholders['esquema'] = 'sem-uso'
+}
+def doCliente = { flavor ->
+    flavor.buildConfigField 'String', 'NAVEGADOR', '"VegaJusApp"'
+    flavor.buildConfigField 'boolean', 'CAMERA', 'true'
+    flavor.buildConfigField 'boolean', 'AVISO_SEM_PASSKEY', 'false'
+}
 
 // Um valor só para o filtro do manifesto e para o código que confere o endereço.
 def esquemaDeVolta = { flavor, esquema ->
@@ -25,7 +49,7 @@ android {
         applicationId "br.com.vegajus.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode appPackage.versionCode
+        versionCode unifiedVersionCode
         versionName appPackage.version
     }
     signingConfigs {
@@ -43,6 +67,7 @@ android {
             buildConfigField 'String', 'APP_URL', '"https://app.vegajus.com.br"'
             buildConfigField 'String', 'API_HOST', '"api.vegajus.com.br"'
             esquemaDeVolta(it, 'vegajus')
+            doCliente(it)
             buildConfigField 'boolean', 'INSPECIONAVEL', 'false'
         }
         // Servidor de teste do Mac, pelo `adb reverse` (localhost é contexto seguro: câmera e microfone funcionam).
@@ -53,7 +78,38 @@ android {
             buildConfigField 'String', 'API_HOST', '"localhost"'
             // Outro esquema, para não disputar a volta do Google com o app instalado.
             esquemaDeVolta(it, 'vegajus-dev')
+            doCliente(it)
             buildConfigField 'boolean', 'INSPECIONAVEL', 'true'
+        }
+        // Painel da plataforma: outro aplicativo, instalado ao lado do app do cliente.
+        admin {
+            dimension 'ambiente'
+            applicationId 'br.com.vegajus.admin'
+            buildConfigField 'String', 'APP_URL', '"https://admin.vegajus.com.br"'
+            buildConfigField 'String', 'API_HOST', '"api.vegajus.com.br"'
+            doPainel(it, 'admin.vegajus.com.br')
+            buildConfigField 'boolean', 'INSPECIONAVEL', 'false'
+        }
+        // Painel no servidor de teste, que serve a API pela mesma origem.
+        adminLocal {
+            dimension 'ambiente'
+            applicationId 'br.com.vegajus.admin.local'
+            buildConfigField 'String', 'APP_URL', '"http://admin.localhost:5175"'
+            buildConfigField 'String', 'API_HOST', '"admin.localhost"'
+            doPainel(it, 'admin.localhost')
+            buildConfigField 'boolean', 'INSPECIONAVEL', 'true'
+        }
+    }
+    // src/cliente vale para as duas do cliente (só o bloqueio, que ali não faz nada).
+    // src/painel vale para as duas variantes do painel; src/admin e src/adminLocal têm só o nome e a rede de cada uma.
+    sourceSets {
+        [admin, adminLocal].each {
+            it.manifest.srcFile 'src/painel/AndroidManifest.xml'
+            it.res.srcDir 'src/painel/res'
+            it.java.srcDir 'src/painel/java'
+        }
+        [producao, local].each {
+            it.java.srcDir 'src/cliente/java'
         }
     }
     buildTypes {
@@ -75,6 +131,10 @@ dependencies {
     implementation "androidx.credentials:credentials:$rootProject.ext.androidxCredentialsVersion"
     implementation "androidx.credentials:credentials-play-services-auth:$rootProject.ext.androidxCredentialsVersion"
     implementation project(':capacitor-android')
+    // Digital ao abrir: só no painel, para o APK do cliente não crescer.
+    ['adminImplementation', 'adminLocalImplementation'].each {
+        add(it, "androidx.biometric:biometric:$rootProject.ext.androidxBiometricVersion")
+    }
     testImplementation "junit:junit:$rootProject.ext.junitVersion"
 }
 

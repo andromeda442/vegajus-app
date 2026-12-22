@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone com tema do VegaJus Admin: a monocromática do app com o escudo. Gerado por icones/gerar-marca.py; não edite à mão. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.4821" android:scaleY="0.4821" android:translateX="28.948" android:translateY="28.933">
+        <path android:pathData="M60,60L98,98" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M60,60L22,98" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M60,60L60,88" android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeAlpha="0.8" android:strokeLineCap="round" />
+        <path android:pathData="M30,30L60,60L98,22" android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M12.00,-1.00L14.26,9.74L25.00,12.00L14.26,14.26L12.00,25.00L9.74,14.26L-1.00,12.00L9.74,9.74Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M94,53L101,50L108,53L108,60C108,65 105,68.5 101,70C97,68.5 94,65 94,60Z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

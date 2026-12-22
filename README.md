@@ -2,26 +2,33 @@
 
 App com tela própria: uma WebView (Capacitor 9) que abre `https://app.vegajus.com.br`. Mudança de tela chega pelo deploy do web client; só mudança neste projeto pede APK novo.
 
+O mesmo projeto gera o **VegaJus Admin**, que abre o painel da plataforma (veja "App do painel").
+
+## Versão única
+
+Desde a 1.4.0 (22/12/2026) os quatro apps têm o mesmo número: VegaJus, VegaJus Admin e os dois de computador (`vegajus-desktop`). Mudou um, os quatro sobem juntos. Aqui há um só campo, `version` no `package.json`; o `versionCode` sai dele no `build.gradle`, `maior*10000 + menor*100 + correção` (1.4.0 = 10400), e nenhuma variante tem versão própria. `AppVersionTest`, que roda em cada variante, falha se alguma divergir do `package.json` ou se o `versionCode` não bater com a conta. O user agent leva a versão: `VegaJusApp/1.4.0` e `VegaJusAdmin/1.4.0`.
+
 ## Gerar uma versão nova
 
-1. Suba `version` e `versionCode` em `package.json`. O Android recusa instalar por cima um `versionCode` menor.
+1. Suba `version` em `package.json` (e o `package-lock.json`), junto com a do `vegajus-desktop`. Menor e correção vão até 99.
 2. Na primeira vez, rode `npm ci`.
-3. Rode `./gerar.sh`. Ele testa, compila e assina. O arquivo sai em `android/app/build/outputs/apk/producao/release/`.
-4. Copie para `../outputs/apk-android/VegaJus-<versão>.apk`.
-
-## Publicar (Release no GitHub)
-
-Sem esteira: o APK é gerado e assinado no Mac, e a chave não sai dele. O arquivo do Release tem sempre o nome `VegaJus-android.apk`, porque o site usa o endereço fixo `https://github.com/andromeda442/vegajus-app/releases/latest/download/VegaJus-android.apk`.
+3. Rode `./gerar.sh` (VegaJus) e `./gerar.sh admin` (VegaJus Admin). Cada um testa a variante, compila e assina. Os arquivos saem em `android/app/build/outputs/apk/producao/release/` e `.../admin/release/`.
+4. Copie para `../outputs/apps-<versão>/VegaJus-<versão>.apk` e `VegaJus-Admin-<versão>.apk` e confira:
 
 ```bash
-cp android/app/build/outputs/apk/producao/release/app-producao-release.apk /tmp/VegaJus-android.apk
-~/.bubblewrap/android_sdk/build-tools/*/apksigner verify --print-certs /tmp/VegaJus-android.apk
-shasum -a 256 /tmp/VegaJus-android.apk
-gh release create v1.2.0-rc.1 /tmp/VegaJus-android.apk --repo andromeda442/vegajus-app --prerelease --title "VegaJus 1.2.0 (teste)" --notes "SHA-256: …"
+~/.bubblewrap/android_sdk/build-tools/*/aapt dump badging VegaJus-<versão>.apk | head -1
+~/.bubblewrap/android_sdk/build-tools/*/apksigner verify --print-certs VegaJus-<versão>.apk
+shasum -a 256 VegaJus-*.apk
 ```
 
-- Pré-versão (`--prerelease`) não muda o endereço fixo. O Release estável muda, e vale para todo mundo: só com o sim do Elias, depois de ele instalar o APK no celular.
-- Depois do Release estável, suba `ANDROID_APK_VERSION` em `src/lib/app-downloads.ts` do web client. É ela que mostra o aviso de versão nova a quem tem um app antigo; o app não se atualiza sozinho.
+## Publicar (S3 privado)
+
+Sem esteira e sem Release no GitHub: o APK é gerado e assinado no Mac, e a chave não sai dele. Os arquivos vão para o bucket privado dos apps, com o script de envio do `vegajus-desktop`, que guarda o arquivo antes do manifesto e nunca regrava uma versão publicada:
+
+- VegaJus: `user-app/android/<versão>/VegaJus-<versão>.apk` e `user-app/android/manifest.json`. A home e o site baixam pela API pública (`https://api.vegajus.com.br/api/public/apps/android/download`, que devolve um link assinado de 5 minutos) e leem a versão de `/api/public/apps/releases`.
+- VegaJus Admin: `platform-app/android/<versão>/VegaJus-Admin-<versão>.apk` e `platform-app/android/manifest.json`. Só sai de dentro do painel, com o login do administrador.
+
+Trocar o manifesto muda a versão oferecida e o aviso de versão nova, sem deploy do site nem da home. O app não se atualiza sozinho: quem tem um antigo vê o aviso do site. Enviar ao S3 de produção é publicar para todo mundo: só com o sim do Elias, depois de ele instalar o APK no celular. Os Releases antigos do GitHub (até a 1.3.4) são histórico.
 
 ### Quando o app for para a Play Store
 
@@ -35,8 +42,19 @@ Precisa do JDK 25 do Homebrew (ou `VEGAJUS_JAVA_HOME`) e do Android SDK em `~/.b
 | --- | --- | --- | --- | --- |
 | `producao` | `br.com.vegajus.app` | `https://app.vegajus.com.br` | `vegajus://` | desligada |
 | `local` | `br.com.vegajus.app.local` | `http://localhost:5175` | `vegajus-dev://` | ligada |
+| `admin` | `br.com.vegajus.admin` | `https://admin.vegajus.com.br` | não tem | desligada |
+| `adminLocal` | `br.com.vegajus.admin.local` | `http://admin.localhost:5175` | não tem | ligada |
 
-As duas convivem no mesmo aparelho.
+Todas convivem no mesmo aparelho.
+
+## App do painel (VegaJus Admin)
+
+- **Não publique na home nem em página de download.** O APK só sai de dentro do painel, com o login feito (tela "Segurança"), lido de `platform-app/android/` no bucket privado (veja "Publicar").
+- Mesma versão do app do cliente (veja "Versão única"). Até a 1.1.2 o painel tinha número próprio; a 1.4.0 (versionCode 10400) instala por cima da Admin 1.1.2 (versionCode 4).
+- O que muda da casca: ícone igual ao do app do cliente (fundo grafite) com um escudo prateado à direita do V, sem câmera, microfone e volta do Google. Manifesto e recursos em `android/app/src/painel/`; o nome de cada variante em `src/admin/` e `src/adminLocal/`.
+- **Digital ao abrir** (`AppLock`, em `src/painel/java`): pede a biometria forte ao abrir e na volta depois de 1 minuto fora, sem aceitar o PIN. Sem digital cadastrada, o app explica e não abre. A tela do painel fica fora das capturas e da lista de recentes (`FLAG_SECURE`), então `adb screencap` sai preto. Coberta, a página não tem o foco; liberada, recebe-o de volta. O site usa isso para pedir a passkey do login só depois da liberação (1.1.1 ou mais novo).
+- **Sessão:** entrou com a passkey, dura 7 dias desde o último uso (teto de 30) e se renova sozinha. As regras estão em `docs/administracao-plataforma.md` do backend.
+- **Passkey** (`Passkeys`, ligada também no app do cliente; só o painel avisa quando o aparelho não a tem): a WebView usa o gerenciador de senhas do Android (9 ou mais novo). Depende do pacote e da impressão da chave em `/.well-known/assetlinks.json` do painel e da origem do app aceita pelo backend. Essa origem não é o endereço do site, e sim `android:apk-key-hash:<SHA-256 da chave em base64url>`. O emulador `vegajus` não tem os serviços do Google, então a passkey só se prova num celular.
 
 ## Chave
 
@@ -55,6 +73,7 @@ $ANDROID_HOME/emulator/emulator -avd vegajus -no-audio
 ./gerar.sh local && ~/.bubblewrap/android_sdk/platform-tools/adb reverse tcp:5175 tcp:5175 && ~/.bubblewrap/android_sdk/platform-tools/adb install -r android/app/build/outputs/apk/local/release/app-local-release.apk
 ```
 
+- `adminLocal` usa o mesmo `adb reverse`; o WebView resolve `admin.localhost` sozinho.
 - `localhost` com `adb reverse`, e não `10.0.2.2`: a WebView só libera câmera e microfone em endereço seguro, e `localhost` conta como seguro.
 - `-no-audio`: com o áudio do Mac, o emulador travou ao abrir o microfone. Sem ele, a gravação funciona em silêncio.
 
@@ -70,7 +89,9 @@ Em `android/app/src/main/`:
 - `Trail`: rastro de diagnóstico da volta, sem `code` nem `state`.
 - `Popups`: janelas abertas pelo site.
 - `FileChooser`: anexo, galeria e câmera.
-- `Passkeys`: liga a passkey na WebView.
+- `Passkeys`: liga a passkey na WebView, nos dois apps.
+- `AppLock`: a digital ao abrir. A versão de `src/painel/java` bloqueia; a de `src/cliente/java` não faz nada. `AwayTimer` conta o tempo fora.
+- `AppVersion`: a conta do `versionCode` e o user agent.
 - `Notice`: aviso curto (arquivo salvo). Em tela estreita fica acima da barra inferior do site.
 - `PageSupport` e `assets/vegajus-app.js`: o que a WebView não faz sozinha, salvar arquivo gerado na página e imprimir. `Downloads` e `Printer` fazem a parte do Android.
 
@@ -111,4 +132,5 @@ O botão voltar pergunta ao site antes de sair da tela (`window.__vegajusVoltar(
 - **Conectar WhatsApp e Meta Ads** abre o login da Meta no navegador, que não devolve o resultado ao app: faça pelo computador.
 - Encerrar o app à força no mesmo segundo em que a tela do Google abre perde o pedido, e a volta é recusada. É só começar de novo.
 - A sessão dura 30 dias desde o último uso (teto de 180) para quem entra com a digital, e se renova sozinha. Com senha, código ou Google, dura o mesmo que no navegador.
+- No app do painel, quem entra com senha tem a sessão curta do navegador; só a passkey abre a longa (7 dias, teto de 30).
 - A prévia de PDF do site exige o "Android System WebView" atualizado na Play Store. Baixar o PDF funciona em qualquer versão.

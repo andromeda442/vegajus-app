@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo grafite, como o do app do cliente; o escudo prateado do desenho é o que separa os dois na tela do celular. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/fundo_icone" />
+    <foreground android:drawable="@drawable/marca_icone_painel" />
+    <monochrome android:drawable="@drawable/marca_monocromatica_painel" />
+</adaptive-icon>

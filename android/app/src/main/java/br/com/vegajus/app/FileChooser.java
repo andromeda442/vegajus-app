@@ -43,7 +43,7 @@ final class FileChooser {
         answer(null);
         this.callback = callback;
         this.params = params;
-        if (!acceptsImage(params.getAcceptTypes()) || cameraIntent() == null) {
+        if (!BuildConfig.CAMERA || !acceptsImage(params.getAcceptTypes()) || cameraIntent() == null) {
             launch(false);
         } else if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             launch(true);

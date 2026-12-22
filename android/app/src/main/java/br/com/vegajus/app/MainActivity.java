@@ -24,7 +24,7 @@ import com.getcapacitor.CapConfig;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Tela única do app: a WebView com o VegaJus de produção e o que o Android precisa completar em volta dela. */
+/** Tela única do app: a WebView com o VegaJus (o app do cliente ou o painel, conforme a variante) e o que o Android precisa completar em volta dela. */
 public class MainActivity extends BridgeActivity {
 
     private static final long SPLASH_LIMIT_MS = 8_000;
@@ -37,15 +37,17 @@ public class MainActivity extends BridgeActivity {
     private PendingReturn pendingReturn;
     private GoogleReturn googleReturn;
     private Trail trail;
+    private AppLock lock;
     private boolean firstPageShown;
     private boolean pageGone;
+    private boolean passkeyMissing;
     private String lastAddress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         long splashStart = SystemClock.elapsedRealtime();
-        splash.setKeepOnScreenCondition(() -> !firstPageShown && SystemClock.elapsedRealtime() - splashStart < SPLASH_LIMIT_MS);
+        splash.setKeepOnScreenCondition(() -> !firstPageShown && !locked() && SystemClock.elapsedRealtime() - splashStart < SPLASH_LIMIT_MS);
 
         config = capacitorConfig();
         registerPlugin(PageSupport.class);
@@ -72,17 +74,24 @@ public class MainActivity extends BridgeActivity {
             trail
         );
         popups = new Popups(this, root, address, outside);
+        lock = new AppLock(this, root, webView);
         webView.getSettings().setSupportMultipleWindows(true);
         webView.setDownloadListener(PageSupport.of(bridge).downloads());
         webView.setWebChromeClient(new AppChromeClient(bridge, new FileChooser(this), popups));
         bridge.setWebViewClient(new AppWebViewClient());
-        Passkeys.enable(webView);
+        // Liga a passkey nos dois apps; só o painel avisa quando o aparelho não tem (no app do cliente o site esconde o botão).
+        boolean passkeyOn = Passkeys.enable(webView);
+        passkeyMissing = BuildConfig.AVISO_SEM_PASSKEY && !passkeyOn;
 
         getOnBackPressedDispatcher().addCallback(
             this,
             new OnBackPressedCallback(true) {
                 @Override
                 public void handleOnBackPressed() {
+                    if (lock.isLocked()) {
+                        moveTaskToBack(true);
+                        return;
+                    }
                     if (popups.closeTop()) return;
                     if (failure.isShown() || cover.isShown()) {
                         moveTaskToBack(true);
@@ -136,6 +145,28 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onStart() {
+        super.onStart();
+        if (lock != null) lock.started();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (lock != null) lock.resumed();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (lock != null) lock.stopped();
+    }
+
+    private boolean locked() {
+        return lock != null && lock.isLocked();
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
         // Grava a sessão em disco agora, inclusive a renovada: o Android pode encerrar o app a qualquer momento daqui.
@@ -151,7 +182,7 @@ public class MainActivity extends BridgeActivity {
         }
         return new CapConfig.Builder(this)
             .setServerUrl(BuildConfig.APP_URL)
-            .setAppendedUserAgentString("VegaJusApp/" + BuildConfig.VERSION_NAME)
+            .setAppendedUserAgentString(AppVersion.userAgent())
             .setBackgroundColor("#2A2D33")
             .setWebContentsDebuggingEnabled(BuildConfig.INSPECIONAVEL)
             .setLoggingEnabled(BuildConfig.INSPECIONAVEL)
@@ -205,6 +236,10 @@ public class MainActivity extends BridgeActivity {
             // Só aqui, e não em onPageFinished, que também avisa quando a página é encerrada no meio da carga.
             // Se a tela de falha continua, o que apareceu foi o erro da WebView, não a página.
             if (!pageGone && !failure.isShown()) pendingReturn.shown(url);
+            if (passkeyMissing && !failure.isShown()) {
+                passkeyMissing = false;
+                Notice.show(MainActivity.this, getString(R.string.sem_passkey));
+            }
         }
 
         @Override

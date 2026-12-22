@@ -17,6 +17,12 @@ final class AppAddress {
     private static final Set<String> OUTSIDE_SCHEMES = Set.of("http", "https", "tel", "mailto", "sms", "smsto", "whatsapp", "geo");
     private static final Set<String> LOCAL_SCHEMES = Set.of("about", "blob", "data");
 
+    /**
+     * Download público dos apps: a API responde com 302 para um link assinado do S3 privado. Abre no navegador, que
+     * baixa o APK e mostra os erros (429, 503) sem trocar a tela do app pela de falha.
+     */
+    private static final String PUBLIC_APPS_PATH = "/api/public/apps/";
+
     private final URI app;
     private final String apiHost;
 
@@ -30,7 +36,7 @@ final class AppAddress {
         if (uri == null || uri.getScheme() == null) return Target.BLOCKED;
         String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
         if (LOCAL_SCHEMES.contains(scheme)) return Target.INSIDE;
-        if (isApp(uri) || isApi(uri)) return Target.INSIDE;
+        if (isApp(uri) || isApi(uri)) return isPublicAppDownload(uri) ? Target.OUTSIDE : Target.INSIDE;
         return OUTSIDE_SCHEMES.contains(scheme) ? Target.OUTSIDE : Target.BLOCKED;
     }
 
@@ -46,6 +52,11 @@ final class AppAddress {
 
     private boolean isApi(URI uri) {
         return sameScheme(uri) && apiHost.equalsIgnoreCase(uri.getHost());
+    }
+
+    private static boolean isPublicAppDownload(URI uri) {
+        String path = uri.getPath();
+        return path != null && path.startsWith(PUBLIC_APPS_PATH);
     }
 
     private boolean sameScheme(URI uri) {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bloqueio_titulo">Painel bloqueado</string>
+    <string name="bloqueio_texto">Confirme com a digital para abrir o painel.</string>
+    <string name="bloqueio_pedido">Confirme para abrir o painel</string>
+    <string name="bloqueio_sem_digital">O painel só abre com a digital, e este celular ainda não tem nenhuma. Cadastre uma nas configurações e volte aqui.</string>
+    <string name="bloqueio_sem_sensor">O painel só abre com a digital, e o leitor deste celular não está disponível. Use o painel no computador.</string>
+    <string name="desbloquear">Desbloquear</string>
+    <string name="abrir_configuracoes">Abrir configurações</string>
+    <string name="cancelar">Cancelar</string>
+</resources>

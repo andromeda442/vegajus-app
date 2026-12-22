@@ -16,4 +16,5 @@
     <string name="volta_recusada">Não foi possível ler a resposta do Google. Comece de novo pelo aplicativo.</string>
     <string name="escolher_arquivo">Escolher arquivo</string>
     <string name="impressao_nome">VegaJus</string>
+    <string name="sem_passkey">Este aparelho ainda não usa passkey no app. Atualize o Android System WebView na Play Store.</string>
 </resources>
